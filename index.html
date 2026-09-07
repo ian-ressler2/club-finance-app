@@ -365,31 +365,49 @@
       <!-- LEFT: STAT CARDS -->
       <div class="lg:col-span-4 flex flex-col justify-between gap-2.5">
 
-        <div class="flex items-center justify-between px-1 gap-2">
-          <template x-if="!editingStarting">
-            <span class="text-[10px] text-[var(--cc-text-muted)] truncate">Starting Base: <span class="font-bold text-[var(--cc-text)]" x-text="'$' + Number(startingBalance).toFixed(2)"></span></span>
-          </template>
-          <template x-if="editingStarting && can('admin')">
-            <div class="flex items-center gap-1.5 flex-1 min-w-0">
-              <span class="text-[var(--cc-text-muted)] text-[10px] font-bold flex-none">Starting Base: $</span>
-              <input type="number" step="0.01" x-model.number="startingBalance" @change="syncToFirebase()" autofocus class="bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[10px] text-[var(--cc-text)] px-1.5 py-0.5 rounded w-20 focus:outline-none focus:border-emerald-500">
-            </div>
-          </template>
+        <!-- Starting balances — a small boxed card (not just bare text) since it's
+             still meant to stay visually secondary to the live totals below, but
+             shouldn't look like a stray label floating with nothing around it. -->
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--cc-border)] bg-[color-mix(in_srgb,var(--cc-surface)_50%,transparent)]">
+          <div class="flex items-center gap-3 min-w-0">
+            <template x-if="!editingStarting">
+              <span class="text-[10px] text-[var(--cc-text-muted)] truncate">Bank Start: <span class="font-bold text-[var(--cc-text)]" x-text="'$' + Number(startingBalance).toFixed(2)"></span></span>
+            </template>
+            <template x-if="editingStarting && can('admin')">
+              <div class="flex items-center gap-1 flex-none">
+                <span class="text-[var(--cc-text-muted)] text-[10px] font-bold flex-none">Bank: $</span>
+                <input type="number" step="0.01" x-model.number="startingBalance" @change="syncToFirebase()" autofocus class="bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[10px] text-[var(--cc-text)] px-1.5 py-0.5 rounded w-16 focus:outline-none focus:border-emerald-500">
+              </div>
+            </template>
+            <template x-if="!editingStarting">
+              <span class="text-[10px] text-[var(--cc-text-muted)] truncate">Cash Start: <span class="font-bold text-[var(--cc-text)]" x-text="'$' + Number(cashStartingBalance).toFixed(2)"></span></span>
+            </template>
+            <template x-if="editingStarting && can('admin')">
+              <div class="flex items-center gap-1 flex-none">
+                <span class="text-[var(--cc-text-muted)] text-[10px] font-bold flex-none">Cash: $</span>
+                <input type="number" step="0.01" x-model.number="cashStartingBalance" @change="syncToFirebase()" class="bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[10px] text-[var(--cc-text)] px-1.5 py-0.5 rounded w-16 focus:outline-none focus:border-emerald-500">
+              </div>
+            </template>
+          </div>
           <button x-show="can('admin')" @click="toggleEditStarting()" class="text-[10px] text-emerald-400 hover:underline flex-none">
             <span x-text="editingStarting ? 'Done' : 'Edit'"></span>
           </button>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
-          <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-2.5 shadow-lg border-l-2 border-l-emerald-500 hover:bg-[var(--cc-surface)] hover:scale-[1.03] hover:shadow-xl transition cursor-default" title="Vault balance including only cleared (past/today) transactions">
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-2.5 shadow-lg border-l-2 border-l-emerald-500 hover:bg-[var(--cc-surface)] hover:scale-[1.03] hover:shadow-xl transition cursor-default" title="Bank balance including only cleared (past/today) transactions">
             <p class="text-[9px] font-bold uppercase text-[var(--cc-text-muted)]">Current Vault</p>
             <p class="text-xl font-black text-[var(--cc-text)] mt-0.5" x-text="'$' + getCurrentBalance().toFixed(2)"></p>
           </div>
-          <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-2.5 shadow-lg border-l-2 border-l-blue-500 hover:bg-[var(--cc-surface)] hover:scale-[1.03] hover:shadow-xl transition cursor-default" title="Sum of all cleared deposits">
+          <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-2.5 shadow-lg border-l-2 border-l-amber-500 hover:bg-[var(--cc-surface)] hover:scale-[1.03] hover:shadow-xl transition cursor-default" title="Physical cash on hand, separate from the bank account">
+            <p class="text-[9px] font-bold uppercase text-[var(--cc-text-muted)]">Cash on Hand</p>
+            <p class="text-xl font-black text-[var(--cc-text)] mt-0.5" x-text="'$' + getCashOnHand().toFixed(2)"></p>
+          </div>
+          <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-2.5 shadow-lg border-l-2 border-l-blue-500 hover:bg-[var(--cc-surface)] hover:scale-[1.03] hover:shadow-xl transition cursor-default" title="Sum of all cleared bank deposits">
             <p class="text-[9px] font-bold uppercase text-[var(--cc-text-muted)]">Total Cleared</p>
             <p class="text-base font-black text-[var(--cc-text)] mt-0.5" x-text="'$' + getTotalClearedDeposits().toFixed(2)"></p>
           </div>
-          <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-2.5 shadow-lg border-l-2 hover:bg-[var(--cc-surface)] hover:scale-[1.03] hover:shadow-xl transition cursor-default" style="border-left-color: var(--cc-highlight)" title="Vault balance including every scheduled transaction">
+          <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-2.5 shadow-lg border-l-2 hover:bg-[var(--cc-surface)] hover:scale-[1.03] hover:shadow-xl transition cursor-default" style="border-left-color: var(--cc-highlight)" title="Bank balance including every scheduled transaction">
             <p class="text-[9px] font-bold uppercase text-[var(--cc-text-muted)]">Projected Vault</p>
             <p class="text-base font-black mt-0.5" style="color: var(--cc-highlight)" x-text="'$' + getProjectedBalance().toFixed(2)"></p>
           </div>
@@ -451,6 +469,17 @@
         <div x-ref="chartWrap" class="relative bg-[var(--cc-bg)] border border-[var(--cc-border)] rounded-xl p-1 w-full overflow-hidden">
           <div class="relative w-full" :style="'height:' + CHART_HEIGHT + 'px;'">
             <div class="w-full h-full" x-html="renderChartSvg()"></div>
+
+            <!-- Drag anywhere here to scrub the timeline to that date — the
+                 reverse of the timeline's own scroll driving the shaded band
+                 shown on the graph. Sits below the hover dots (DOM order) so
+                 hovering a dot still shows its tooltip; the gaps between dots
+                 are this overlay's to catch. -->
+            <div class="absolute inset-0" :class="graphScrubbing ? 'cursor-grabbing' : 'cursor-grab'"
+                 title="Drag to scrub the timeline"
+                 @mousedown.prevent="startGraphScrub($event)"
+                 @mousemove.window="dragGraphScrub($event)"
+                 @mouseup.window="endGraphScrub()"></div>
 
             <!-- interactive hover dots, positioned in real px so they land exactly on the line -->
             <template x-for="(pt, idx) in getGraphPoints()" :key="idx">
@@ -579,6 +608,7 @@
                             <span x-show="item.budgetId" class="text-[8px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-500/30 flex-none" x-text="'📅 ' + getBudgetTitle(item.budgetId)"></span>
                             <span x-show="item.duesFor" class="text-[8px] bg-purple-500/10 text-purple-400 px-1.5 py-0.5 rounded border border-purple-500/30 flex-none">Dues</span>
                             <span x-show="item.recurringGroup" class="text-[8px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-500/30 flex-none">↻ Recurring</span>
+                            <span x-show="item.paymentMethod === 'cash'" class="text-[8px] bg-amber-500/10 text-amber-400 px-1.5 py-0.5 rounded border border-amber-500/30 flex-none">💵 Cash</span>
                             <span x-show="isUpcoming(item.date)" class="text-[8px] bg-[var(--cc-chip)] text-[var(--cc-text-muted)] px-1.5 py-0.5 rounded border border-[var(--cc-border)] flex-none">Scheduled</span>
                           </div>
                           <div class="flex items-center gap-1.5">
@@ -617,6 +647,7 @@
                           <div class="flex items-center gap-1.5 justify-end">
                             <span x-show="isUpcoming(item.date)" class="text-[8px] bg-[var(--cc-chip)] text-[var(--cc-text-muted)] px-1.5 py-0.5 rounded border border-[var(--cc-border)] flex-none">Scheduled</span>
                             <span x-show="item.recurringGroup" class="text-[8px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-500/30 flex-none">↻ Recurring</span>
+                            <span x-show="item.paymentMethod === 'cash'" class="text-[8px] bg-amber-500/10 text-amber-400 px-1.5 py-0.5 rounded border border-amber-500/30 flex-none">💵 Cash</span>
                             <span x-show="item.category && item.category !== 'Other'" class="text-[8px] px-1.5 py-0.5 rounded border flex-none" :class="categoryClass(item.category)" x-text="item.category"></span>
                             <span x-show="item.budgetId" class="text-[8px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-500/30 flex-none" x-text="'📅 ' + getBudgetTitle(item.budgetId)"></span>
                             <span class="text-xs font-bold text-[var(--cc-text)] truncate" x-text="item.source"></span>
@@ -809,6 +840,13 @@
             <input type="date" x-model="newTx.date" class="w-full mt-1 bg-[var(--cc-bg)] text-sm text-[var(--cc-text)] border border-[var(--cc-border)] rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-500" required>
           </div>
           <div>
+            <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Paid With</label>
+            <div class="flex gap-1.5 mt-1">
+              <button type="button" @click="newTx.paymentMethod = 'bank'" :class="newTx.paymentMethod !== 'cash' ? 'bg-blue-600 text-white' : 'bg-[var(--cc-chip)] text-[var(--cc-text-muted)]'" class="flex-1 text-xs font-bold py-2 rounded-lg transition">🏦 Bank</button>
+              <button type="button" @click="newTx.paymentMethod = 'cash'" :class="newTx.paymentMethod === 'cash' ? 'bg-amber-600 text-white' : 'bg-[var(--cc-chip)] text-[var(--cc-text-muted)]'" class="flex-1 text-xs font-bold py-2 rounded-lg transition">💵 Cash</button>
+            </div>
+          </div>
+          <div class="sm:col-span-2">
             <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Notes <span class="text-slate-600 normal-case font-normal">(optional)</span></label>
             <input type="text" placeholder="Notes" x-model="newTx.notes" class="w-full mt-1 bg-[var(--cc-bg)] text-sm text-[var(--cc-text)] border border-[var(--cc-border)] rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-500">
           </div>
@@ -873,6 +911,13 @@
               <input type="date" x-model="editingTxn.date" class="w-full mt-1 bg-[var(--cc-bg)] text-sm text-[var(--cc-text)] border border-[var(--cc-border)] rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-500 disabled:opacity-60" required>
             </div>
             <div>
+              <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Paid With</label>
+              <div class="flex gap-1.5 mt-1">
+                <button type="button" @click="editingTxn.paymentMethod = 'bank'" :class="editingTxn.paymentMethod !== 'cash' ? 'bg-blue-600 text-white' : 'bg-[var(--cc-chip)] text-[var(--cc-text-muted)]'" class="flex-1 text-xs font-bold py-2 rounded-lg transition disabled:opacity-60">🏦 Bank</button>
+                <button type="button" @click="editingTxn.paymentMethod = 'cash'" :class="editingTxn.paymentMethod === 'cash' ? 'bg-amber-600 text-white' : 'bg-[var(--cc-chip)] text-[var(--cc-text-muted)]'" class="flex-1 text-xs font-bold py-2 rounded-lg transition disabled:opacity-60">💵 Cash</button>
+              </div>
+            </div>
+            <div class="sm:col-span-2">
               <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Notes <span class="text-slate-600 normal-case font-normal">(optional)</span></label>
               <input type="text" placeholder="Notes" x-model="editingTxn.notes" class="w-full mt-1 bg-[var(--cc-bg)] text-sm text-[var(--cc-text)] border border-[var(--cc-border)] rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-500 disabled:opacity-60">
             </div>
@@ -1476,6 +1521,12 @@
         clubContactEmail: '',
         startingBalance: 0.00,
         editingStarting: false,
+        // Cash the club holds physically, separate from the bank account — its
+        // own starting balance and its own running total, fed only by
+        // transactions explicitly tagged paymentMethod:'cash'. Never mixed into
+        // the bank balance/graph so the two stay reconcilable independently.
+        cashStartingBalance: 0.00,
+        editingCashStarting: false,
         duesAmount: 50.00,
         editingDues: false,
 
@@ -1510,7 +1561,7 @@
 
         todayStr: new Date().toISOString().split('T')[0],
 
-        newTx: { source: '', amount: '', type: 'deposit', date: '', notes: '', category: 'Other', repeatMonthly: false, repeatCount: 3 },
+        newTx: { source: '', amount: '', type: 'deposit', date: '', notes: '', category: 'Other', paymentMethod: 'bank', repeatMonthly: false, repeatCount: 3 },
         newMember: { name: '', notes: '' },
         searchQuery: '',
         categoryFilter: 'All',
@@ -1555,6 +1606,10 @@
         timelineScrollRangeStart: null,
         timelineScrollRangeEnd: null,
         _scrollSyncQueued: false,
+        // Whether the graph's shaded band is currently being dragged (reverse of
+        // the usual timeline-scroll-drives-graph-band direction) — lets clicking
+        // and dragging anywhere on the graph scrub the timeline to that date.
+        graphScrubbing: false,
 
         // ---------- CLUB THEME (per-club accent colors) ----------
         clubTheme: {},
@@ -1626,6 +1681,7 @@
           this.clubContactEmail = '';
           this.clubTheme = {};
           this.startingBalance = 0;
+          this.cashStartingBalance = 0;
           this.duesAmount = 50;
           this.transactions = [];
           this.roster = [];
@@ -1767,6 +1823,65 @@
           });
         },
 
+        // ---------- REVERSE SYNC: drag the graph to scrub the timeline ----------
+        // Mirrors onTimelineScroll's direction — instead of the timeline's scroll
+        // position driving the band shown on the graph, dragging on the graph
+        // itself moves the timeline's scroll position to match. Bound to the
+        // whole plot area (not just the shaded band) since requiring a precise
+        // click on a thin band would be a poor, fiddly target.
+        startGraphScrub(evt) {
+          this.graphScrubbing = true;
+          this.scrubToClientX(evt.clientX);
+        },
+
+        dragGraphScrub(evt) {
+          if (!this.graphScrubbing) return;
+          this.scrubToClientX(evt.clientX);
+        },
+
+        endGraphScrub() {
+          this.graphScrubbing = false;
+        },
+
+        scrubToClientX(clientX) {
+          const wrap = this.$refs.chartWrap;
+          if (!wrap) return;
+          const dims = this.getChartDims();
+          const rect = wrap.getBoundingClientRect();
+          // chartWrap has p-1 (4px) padding the SVG's own viewBox coordinates
+          // don't include, so it has to be subtracted to land on the same
+          // pixel space getDateXPosition/getChartDims already use.
+          const x = clientX - rect.left - 4;
+          const days = this.getGraphWindowDays();
+          if (days.length === 0) return;
+          const frac = Math.min(1, Math.max(0, (x - dims.paddingLeft) / dims.usableWidth));
+          const idx = Math.round(frac * (days.length - 1));
+          this.scrollTimelineToDate(days[idx]);
+        },
+
+        // Scrolls the timeline to the nearest row it actually has for this date —
+        // the graph and timeline can have independent date ranges (their own
+        // filters), so the exact date being scrubbed to on the graph may not have
+        // a matching row in the timeline's own current window.
+        scrollTimelineToDate(dateStr) {
+          const container = this.$refs.timelineScroll;
+          if (!container) return;
+          const rows = container.querySelectorAll('[data-row-date]');
+          if (rows.length === 0) return;
+          const target = new Date(dateStr + 'T00:00:00').getTime();
+          let closest = null, closestDiff = Infinity;
+          rows.forEach(row => {
+            const d = new Date(row.getAttribute('data-row-date') + 'T00:00:00').getTime();
+            const diff = Math.abs(d - target);
+            if (diff < closestDiff) { closestDiff = diff; closest = row; }
+          });
+          if (!closest) return;
+          const containerRect = container.getBoundingClientRect();
+          const rowRect = closest.getBoundingClientRect();
+          container.scrollTop += (rowRect.top - containerRect.top) - 12;
+          this.onTimelineScroll();
+        },
+
         leaveClub() {
           [this._dataUnsub, this._membersUnsub, this._requestsUnsub, this._activityUnsub].forEach(u => { if (u) u(); });
           this._dataUnsub = this._membersUnsub = this._requestsUnsub = this._activityUnsub = null;
@@ -1798,6 +1913,7 @@
             this.clubTheme = data.theme ?? {};
             const fd = data.financeData ?? {};
             this.startingBalance = fd.startingBalance ?? 0;
+            this.cashStartingBalance = fd.cashStartingBalance ?? 0;
             this.duesAmount = fd.duesAmount ?? 50;
             this.transactions = fd.transactions ?? [];
             this.roster = fd.roster ?? [];
@@ -1849,6 +1965,7 @@
           if (!this.activeClubId || !this.can('officer')) return;
           set(ref(db, `clubs/${this.activeClubId}/financeData`), {
             startingBalance: this.startingBalance,
+            cashStartingBalance: this.cashStartingBalance,
             duesAmount: this.duesAmount,
             transactions: this.transactions,
             roster: this.roster,
@@ -2010,9 +2127,10 @@
                 members: { [this.user.uid]: { role: 'admin', email: this.user.email, name: this.user.name || this.user.email } },
                 financeData: {
                   startingBalance: 0,
+                  cashStartingBalance: 0,
                   duesAmount: 50,
                   transactions: [],
-                  roster: [{ id: this.newId(), name: this.user.name || this.user.email, role: 'Admin', notes: '', duesPaid: false, charges: [] }],
+                  roster: [{ id: this.newId(), name: this.user.name || this.user.email, notes: '', duesPaid: false, charges: [] }],
                   budgets: []
                 }
               },
@@ -2401,15 +2519,23 @@
           this.draggedItem = null;
         },
 
+        // Cash held physically (change box, petty cash) is tracked separately from
+        // the bank account — a transaction's paymentMethod defaults to 'bank' when
+        // absent (all pre-existing data), so every balance below only counts a
+        // transaction toward the ledger matching its own paymentMethod, never both.
+        isCashTxn(t) {
+          return t.paymentMethod === 'cash';
+        },
+
         getTotalClearedDeposits() {
           return this.transactions
-            .filter(t => t.type === 'deposit' && !this.isUpcoming(t.date))
+            .filter(t => t.type === 'deposit' && !this.isUpcoming(t.date) && !this.isCashTxn(t))
             .reduce((sum, t) => sum + Number(t.amount), 0);
         },
 
         getTotalClearedExpenses() {
           return this.transactions
-            .filter(t => t.type === 'expense' && !this.isUpcoming(t.date))
+            .filter(t => t.type === 'expense' && !this.isUpcoming(t.date) && !this.isCashTxn(t))
             .reduce((sum, t) => sum + Number(t.amount), 0);
         },
 
@@ -2418,9 +2544,27 @@
         },
 
         getProjectedBalance() {
-          const allDeposits = this.transactions.filter(t => t.type === 'deposit').reduce((sum, t) => sum + Number(t.amount), 0);
-          const allExpenses = this.transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + Number(t.amount), 0);
+          const allDeposits = this.transactions.filter(t => t.type === 'deposit' && !this.isCashTxn(t)).reduce((sum, t) => sum + Number(t.amount), 0);
+          const allExpenses = this.transactions.filter(t => t.type === 'expense' && !this.isCashTxn(t)).reduce((sum, t) => sum + Number(t.amount), 0);
           return Number(this.startingBalance) + allDeposits - allExpenses;
+        },
+
+        getTotalClearedCashDeposits() {
+          return this.transactions
+            .filter(t => t.type === 'deposit' && !this.isUpcoming(t.date) && this.isCashTxn(t))
+            .reduce((sum, t) => sum + Number(t.amount), 0);
+        },
+
+        getTotalClearedCashExpenses() {
+          return this.transactions
+            .filter(t => t.type === 'expense' && !this.isUpcoming(t.date) && this.isCashTxn(t))
+            .reduce((sum, t) => sum + Number(t.amount), 0);
+        },
+
+        // Cleared-only (not projected) — this represents what's actually sitting
+        // in the cash box right now, not a forecast.
+        getCashOnHand() {
+          return Number(this.cashStartingBalance) + this.getTotalClearedCashDeposits() - this.getTotalClearedCashExpenses();
         },
 
         formatDate(dateStr) {
@@ -2536,13 +2680,17 @@
           const days = this.getGraphWindowDays();
           const windowStart = days[0];
 
+          // Bank balance only — cash transactions never touch this graph (they'd
+          // otherwise move the line without any real bank activity behind it).
+          const bankTxns = this.transactions.filter(t => !this.isCashTxn(t));
+
           let running = Number(this.startingBalance);
-          this.transactions
+          bankTxns
             .filter(t => t.date < windowStart)
             .forEach(t => { running += t.type === 'deposit' ? Number(t.amount) : -Number(t.amount); });
 
           const byDate = {};
-          this.transactions.forEach(t => {
+          bankTxns.forEach(t => {
             if (!byDate[t.date]) byDate[t.date] = [];
             byDate[t.date].push(t);
           });
@@ -2855,12 +3003,13 @@
               category: this.newTx.category || 'Other',
               date: d.toISOString().split('T')[0],
               notes: this.newTx.notes,
+              paymentMethod: this.newTx.paymentMethod || 'bank',
               ...(groupId ? { recurringGroup: groupId } : {})
             });
           }
           this.syncToFirebase();
           const addedSource = this.newTx.source;
-          this.newTx = { source: '', amount: '', type: 'deposit', date: this.todayStr, notes: '', category: 'Other', repeatMonthly: false, repeatCount: 3 };
+          this.newTx = { source: '', amount: '', type: 'deposit', date: this.todayStr, notes: '', category: 'Other', paymentMethod: 'bank', repeatMonthly: false, repeatCount: 3 };
           this.showTxForm = false;
           this.logActivity(occurrences > 1 ? `added ${occurrences} recurring "${addedSource}" transactions` : `added "${addedSource}"`);
           this.toast(occurrences > 1 ? `${occurrences} recurring transactions added` : 'Transaction added');
@@ -2895,7 +3044,7 @@
         },
 
         openEditTransaction(item) {
-          this.editingTxn = { id: item.id, source: item.source, amount: Number(item.amount), type: item.type, category: item.category || 'Other', date: item.date, notes: item.notes || '' };
+          this.editingTxn = { id: item.id, source: item.source, amount: Number(item.amount), type: item.type, category: item.category || 'Other', date: item.date, notes: item.notes || '', paymentMethod: item.paymentMethod === 'cash' ? 'cash' : 'bank' };
           this.showEditTxn = true;
         },
 
@@ -2926,6 +3075,7 @@
           tx.category = this.editingTxn.category || 'Other';
           tx.date = this.editingTxn.date;
           tx.notes = this.editingTxn.notes;
+          tx.paymentMethod = this.editingTxn.paymentMethod === 'cash' ? 'cash' : 'bank';
           this.syncToFirebase();
           this.logActivity(`edited the transaction "${oldSource}"`);
           this.toast('Transaction updated', 'info');
