@@ -479,7 +479,12 @@
                  title="Drag to scrub the timeline"
                  @mousedown.prevent="startGraphScrub($event)"
                  @mousemove.window="dragGraphScrub($event)"
-                 @mouseup.window="endGraphScrub()"></div>
+                 @mouseup.window="endGraphScrub()"
+                 @touchstart.prevent="startGraphScrub($event.touches[0])"
+                 @touchmove.window="dragGraphScrub($event.touches[0]); $event.preventDefault()"
+                 @touchend.window="endGraphScrub()"
+                 @touchcancel.window="endGraphScrub()"
+                 @wheel.prevent="scrubByWheel($event)"></div>
 
             <!-- interactive hover dots, positioned in real px so they land exactly on the line -->
             <template x-for="(pt, idx) in getGraphPoints()" :key="idx">
@@ -492,6 +497,15 @@
               ></div>
             </template>
           </div>
+
+          <!-- Explicit scrub control — a native range input is reliably
+               touch-draggable everywhere without any custom gesture code, so it's
+               the guaranteed fallback alongside directly dragging the graph
+               itself (mouse/touch) or the wheel. -->
+          <input type="range" min="0" :max="Math.max(0, getGraphWindowDays().length - 1)"
+                 :value="Math.max(0, getGraphWindowDays().indexOf(timelineScrollRangeStart))"
+                 @input="scrollTimelineToDate(getGraphWindowDays()[$event.target.value])"
+                 class="w-full mt-1.5 accent-[var(--cc-primary)] h-1.5 cursor-pointer">
 
           <div x-show="hoveredPoint" class="absolute top-2 right-2 bg-[color-mix(in_srgb,var(--cc-surface)_95%,transparent)] border border-[var(--cc-border)] px-3 py-1.5 rounded-xl shadow-2xl text-xs space-y-0.5 backdrop-blur-md z-30 pointer-events-none">
             <p class="font-bold" :class="hoveredPoint?.status === 'upcoming' ? 'text-[var(--cc-text-muted)]' : 'text-emerald-400'" x-text="hoveredPoint?.source + ' (' + hoveredPoint?.amount + ')'"></p>
@@ -598,7 +612,7 @@
                        @dragleave="dragHoverKey = null"
                        @drop="handleDrop($event, 'deposit', row.date)">
                     <template x-for="item in row.deposits" :key="item.id">
-                      <div :draggable="can('officer')" @dragstart="handleDragStart($event, item)" @dragend="handleDragEnd()" @click="openEditTransaction(item)"
+                      <div :draggable="can('officer') && !isTouchDevice" @dragstart="handleDragStart($event, item)" @dragend="handleDragEnd()" @click="openEditTransaction(item)"
                            class="draggable-item bg-[var(--cc-surface)] border p-2 rounded-lg flex items-center justify-between gap-2 shadow-md w-full sm:max-w-[280px] hover:shadow-xl hover:brightness-110 transition cursor-pointer"
                            :class="isUpcoming(item.date) ? 'border-[var(--cc-border)] bg-[color-mix(in_srgb,var(--cc-surface)_40%,transparent)] text-[var(--cc-text-muted)]' : 'border-emerald-900/60 text-emerald-300'">
                         <div class="min-w-0">
@@ -636,7 +650,7 @@
                        @dragleave="dragHoverKey = null"
                        @drop="handleDrop($event, 'expense', row.date)">
                     <template x-for="item in row.withdrawals" :key="item.id">
-                      <div :draggable="can('officer')" @dragstart="handleDragStart($event, item)" @dragend="handleDragEnd()" @click="openEditTransaction(item)"
+                      <div :draggable="can('officer') && !isTouchDevice" @dragstart="handleDragStart($event, item)" @dragend="handleDragEnd()" @click="openEditTransaction(item)"
                            class="draggable-item bg-[var(--cc-surface)] border p-2 rounded-lg flex items-center justify-between gap-2 shadow-md w-full sm:max-w-[280px] hover:shadow-xl hover:brightness-110 transition cursor-pointer"
                            :class="isUpcoming(item.date) ? 'border-[var(--cc-border)] bg-[color-mix(in_srgb,var(--cc-surface)_40%,transparent)] text-[var(--cc-text-muted)]' : 'border-rose-900/60 text-rose-300'">
                         <div class="flex items-center gap-2 flex-none">
@@ -842,8 +856,8 @@
           <div>
             <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Paid With</label>
             <div class="flex gap-1.5 mt-1">
-              <button type="button" @click="newTx.paymentMethod = 'bank'" :class="newTx.paymentMethod !== 'cash' ? 'bg-blue-600 text-white' : 'bg-[var(--cc-chip)] text-[var(--cc-text-muted)]'" class="flex-1 text-xs font-bold py-2 rounded-lg transition">🏦 Bank</button>
-              <button type="button" @click="newTx.paymentMethod = 'cash'" :class="newTx.paymentMethod === 'cash' ? 'bg-amber-600 text-white' : 'bg-[var(--cc-chip)] text-[var(--cc-text-muted)]'" class="flex-1 text-xs font-bold py-2 rounded-lg transition">💵 Cash</button>
+              <button type="button" @click="newTx.paymentMethod = 'bank'" :class="newTx.paymentMethod !== 'cash' ? 'bg-blue-600 text-white' : 'bg-[var(--cc-chip)] text-[var(--cc-text-muted)]'" class="flex-1 min-w-0 text-xs font-bold py-2 rounded-lg transition whitespace-nowrap overflow-hidden text-ellipsis">🏦 Bank</button>
+              <button type="button" @click="newTx.paymentMethod = 'cash'" :class="newTx.paymentMethod === 'cash' ? 'bg-amber-600 text-white' : 'bg-[var(--cc-chip)] text-[var(--cc-text-muted)]'" class="flex-1 min-w-0 text-xs font-bold py-2 rounded-lg transition whitespace-nowrap overflow-hidden text-ellipsis">💵 Cash</button>
             </div>
           </div>
           <div class="sm:col-span-2">
@@ -913,8 +927,8 @@
             <div>
               <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Paid With</label>
               <div class="flex gap-1.5 mt-1">
-                <button type="button" @click="editingTxn.paymentMethod = 'bank'" :class="editingTxn.paymentMethod !== 'cash' ? 'bg-blue-600 text-white' : 'bg-[var(--cc-chip)] text-[var(--cc-text-muted)]'" class="flex-1 text-xs font-bold py-2 rounded-lg transition disabled:opacity-60">🏦 Bank</button>
-                <button type="button" @click="editingTxn.paymentMethod = 'cash'" :class="editingTxn.paymentMethod === 'cash' ? 'bg-amber-600 text-white' : 'bg-[var(--cc-chip)] text-[var(--cc-text-muted)]'" class="flex-1 text-xs font-bold py-2 rounded-lg transition disabled:opacity-60">💵 Cash</button>
+                <button type="button" @click="editingTxn.paymentMethod = 'bank'" :class="editingTxn.paymentMethod !== 'cash' ? 'bg-blue-600 text-white' : 'bg-[var(--cc-chip)] text-[var(--cc-text-muted)]'" class="flex-1 min-w-0 text-xs font-bold py-2 rounded-lg transition disabled:opacity-60 whitespace-nowrap overflow-hidden text-ellipsis">🏦 Bank</button>
+                <button type="button" @click="editingTxn.paymentMethod = 'cash'" :class="editingTxn.paymentMethod === 'cash' ? 'bg-amber-600 text-white' : 'bg-[var(--cc-chip)] text-[var(--cc-text-muted)]'" class="flex-1 min-w-0 text-xs font-bold py-2 rounded-lg transition disabled:opacity-60 whitespace-nowrap overflow-hidden text-ellipsis">💵 Cash</button>
               </div>
             </div>
             <div class="sm:col-span-2">
@@ -1594,6 +1608,14 @@
         // ---------- COLOR MODE (light/dark) ----------
         colorMode: (function() { try { return localStorage.getItem('cc_colorMode') || 'dark'; } catch (e) { return 'dark'; } })(),
 
+        // HTML5 draggable="true" has no real drag-and-drop on touch — mobile
+        // browsers instead treat it as a hint that the content is "grabbable" and
+        // fall back to their own gesture (selecting/dragging the text itself,
+        // sometimes launching a search or share sheet on drop). Disabling
+        // draggable entirely on touch devices avoids that; the inline "tap the
+        // date to retarget" control already covers rescheduling on mobile.
+        isTouchDevice: (function() { try { return ('ontouchstart' in window) || navigator.maxTouchPoints > 0; } catch (e) { return false; } })(),
+
         // ---------- TIMELINE DISPLAY MODE ----------
         // 'chronological' shows every day in the range (even empty ones, so you can
         // always drag onto any date); 'stacked' collapses empty days for a denser
@@ -1857,6 +1879,21 @@
           const frac = Math.min(1, Math.max(0, (x - dims.paddingLeft) / dims.usableWidth));
           const idx = Math.round(frac * (days.length - 1));
           this.scrollTimelineToDate(days[idx]);
+        },
+
+        // One notch = a fixed fraction of the visible range rather than a fixed
+        // number of days, so a scroll wheel or trackpad swipe takes roughly the
+        // same number of notches to cross the graph regardless of whether it's
+        // showing 2 weeks or 3 months.
+        scrubByWheel(evt) {
+          const days = this.getGraphWindowDays();
+          if (days.length === 0) return;
+          const currentDate = this.timelineScrollRangeStart || this.todayStr;
+          const idx = days.indexOf(currentDate);
+          const step = Math.max(1, Math.round(days.length / 30));
+          const direction = (evt.deltaY || evt.deltaX) > 0 ? 1 : -1;
+          const newIdx = Math.min(days.length - 1, Math.max(0, (idx === -1 ? 0 : idx) + direction * step));
+          this.scrollTimelineToDate(days[newIdx]);
         },
 
         // Scrolls the timeline to the nearest row it actually has for this date —
@@ -2730,12 +2767,32 @@
           };
         },
 
-        getYScales() {
+        // Shared min/max so the y-axis scale, the line's coordinates, the hover
+        // dots, and the zero-line position all agree on the same bounds — min
+        // always includes 0 (so a positive-only range still has a floor at 0),
+        // max always includes 100 (so a near-flat/empty chart isn't a razor-thin
+        // sliver at the very top).
+        getBalanceBounds() {
           const data = this.getCalculatedGraphData();
           const balances = data.map(d => d.balance);
           const base = Number(this.startingBalance) || 0;
           const minBal = balances.length > 0 ? Math.min(...balances, base, 0) : 0;
           const maxBal = balances.length > 0 ? Math.max(...balances, base, 100) : 100;
+          return { minBal, maxBal };
+        },
+
+        // Only meaningfully below the chart's bottom edge when the balance never
+        // actually dips negative — getBalanceBounds() clamps minBal to at most 0,
+        // so minBal < 0 doubles as "the visible range crosses zero somewhere".
+        getZeroLineY() {
+          const { minBal, maxBal } = this.getBalanceBounds();
+          const dims = this.getChartDims();
+          const balRange = maxBal - minBal || 1;
+          return dims.height - dims.paddingBottom - ((0 - minBal) / balRange) * dims.usableHeight;
+        },
+
+        getYScales() {
+          const { minBal, maxBal } = this.getBalanceBounds();
           const step = (maxBal - minBal) / 4 || 25;
           const dims = this.getChartDims();
 
@@ -2765,10 +2822,7 @@
           const dailyData = this.getCalculatedGraphData();
           if (dailyData.length === 0) return [];
           const dims = this.getChartDims();
-          const balances = dailyData.map(d => d.balance);
-          const base = Number(this.startingBalance) || 0;
-          const minBal = Math.min(...balances, base, 0);
-          const maxBal = Math.max(...balances, base, 100);
+          const { minBal, maxBal } = this.getBalanceBounds();
           const balRange = maxBal - minBal || 1;
           const n = dailyData.length;
           const span = n - 1 || 1;
@@ -2820,10 +2874,7 @@
           const dailyData = this.getCalculatedGraphData();
           if (dailyData.length === 0) return "";
           const dims = this.getChartDims();
-          const balances = dailyData.map(d => d.balance);
-          const base = Number(this.startingBalance) || 0;
-          const minBal = Math.min(...balances, base, 0);
-          const maxBal = Math.max(...balances, base, 100);
+          const { minBal, maxBal } = this.getBalanceBounds();
           const balRange = maxBal - minBal || 1;
           const n = dailyData.length;
           const span = n - 1 || 1;
@@ -2860,10 +2911,7 @@
           const dailyData = this.getCalculatedGraphData();
           if (dailyData.length === 0) return [];
           const dims = this.getChartDims();
-          const balances = dailyData.map(d => d.balance);
-          const base = Number(this.startingBalance) || 0;
-          const minBal = Math.min(...balances, base, 0);
-          const maxBal = Math.max(...balances, base, 100);
+          const { minBal, maxBal } = this.getBalanceBounds();
           const balRange = maxBal - minBal || 1;
           const n = dailyData.length;
           const span = n - 1 || 1;
@@ -2902,9 +2950,6 @@
           // viewBox matches the wrapper's real rendered pixel size exactly, so no
           // non-uniform scaling is ever applied (that mismatch used to distort the
           // line and text into a "stretched" look).
-          // The fill tint follows the current balance's sign — it's a backdrop for
-          // the (separately colored) line, not a club-theme surface.
-          const fillColor = this.getCurrentBalance() < 0 ? '#f87171' : '#34d399';
           // The chart is plain SVG with hardcoded colors — it can't see the CSS
           // theme variables, so its neutral ink has to branch on colorMode directly.
           const isLight = this.colorMode === 'light';
@@ -2912,16 +2957,20 @@
           const gridColor = isLight ? '#e2e8f0' : '#1e293b';
           const tickColor = isLight ? '#64748b' : '#94a3b8';
           const labelColor = isLight ? '#334155' : '#cbd5e1';
+          // Computed up front so the regular y-axis ticks can avoid the one spot
+          // the explicit $0 line (below) is about to occupy — otherwise a tick
+          // landing near zero prints its label right on top of the "$0" label.
+          const { minBal: chartMinBal } = this.getBalanceBounds();
+          const hasNegative = chartMinBal < 0;
+          const zeroY = hasNegative ? this.getZeroLineY() : null;
+
           let svg = `<svg viewBox="0 0 ${dims.width} ${dims.height}" class="w-full h-full overflow-visible">`;
-          svg += `<defs><linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="${fillColor}" stop-opacity="0.25"/>
-                    <stop offset="100%" stop-color="${fillColor}" stop-opacity="0.0"/>
-                  </linearGradient></defs>`;
 
           svg += `<line x1="${axisLeft}" y1="${axisTop}" x2="${axisLeft}" y2="${axisBottom}" stroke="${axisColor}" stroke-width="1.5" />`;
           svg += `<line x1="${axisLeft}" y1="${axisBottom}" x2="${axisRight}" y2="${axisBottom}" stroke="${axisColor}" stroke-width="1.5" />`;
 
           yTicks.forEach(t => {
+            if (zeroY !== null && Math.abs(t.y - zeroY) < 10) return;
             svg += `<line x1="${axisLeft}" y1="${t.y}" x2="${axisRight}" y2="${t.y}" stroke="${gridColor}" stroke-dasharray="3 3" />`;
             svg += `<line x1="${axisLeft - 4}" y1="${t.y}" x2="${axisLeft}" y2="${t.y}" stroke="${tickColor}" stroke-width="1" />`;
             svg += `<text x="${axisLeft - 8}" y="${t.y + 3}" fill="${labelColor}" font-size="9" text-anchor="end" font-weight="700">$${this.formatCompactCurrency(t.val)}</text>`;
@@ -2943,7 +2992,19 @@
             }
           });
 
-          svg += `<path d="${this.generateGraphAreaPath()}" fill="url(#chartGradient)" />`;
+          this.generateColoredAreaSegments().forEach(seg => {
+            svg += `<path d="${seg.d}" fill="${seg.color}" opacity="0.15" />`;
+          });
+
+          // A clear $0 line, only drawn when the visible range actually dips
+          // negative at some point — otherwise it'd just duplicate the bottom
+          // axis and add clutter to an all-positive chart for no reason.
+          if (zeroY !== null) {
+            const zeroLineColor = isLight ? '#334155' : '#e2e8f0';
+            svg += `<line x1="${axisLeft}" y1="${zeroY}" x2="${axisRight}" y2="${zeroY}" stroke="${zeroLineColor}" stroke-width="1.5" opacity="0.6" />`;
+            svg += `<text x="${axisLeft - 8}" y="${zeroY + 3}" fill="${zeroLineColor}" font-size="9" text-anchor="end" font-weight="900">$0</text>`;
+          }
+
           this.getClearedSegments().forEach(seg => {
             svg += `<path d="${seg.d}" fill="none" stroke="${seg.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
           });
@@ -2980,11 +3041,35 @@
           return svg;
         },
 
-        generateGraphAreaPath() {
-          const linePath = this.generateGraphPath('all');
-          if (!linePath) return "";
+        // One filled quadrilateral per day-to-day gap, from the balance line down
+        // (or up) to the $0 line — not to the bottom of the chart — so the fill
+        // itself flips green/red exactly where the balance crosses zero, echoing
+        // the line's own per-segment color. Upcoming (scheduled, not yet cleared)
+        // segments stay a neutral grey tint, matching the grey dashed line style.
+        generateColoredAreaSegments() {
+          const dailyData = this.getCalculatedGraphData();
+          if (dailyData.length === 0) return [];
           const dims = this.getChartDims();
-          return `${linePath} L ${dims.width - dims.paddingRight} ${dims.height - dims.paddingBottom} L ${dims.paddingLeft} ${dims.height - dims.paddingBottom} Z`;
+          const { minBal, maxBal } = this.getBalanceBounds();
+          const balRange = maxBal - minBal || 1;
+          const span = dailyData.length - 1 || 1;
+          const zeroY = this.getZeroLineY();
+          const isLight = this.colorMode === 'light';
+
+          const coords = dailyData.map((d, idx) => ({
+            x: dims.paddingLeft + (idx / span) * dims.usableWidth,
+            y: dims.height - dims.paddingBottom - ((d.balance - minBal) / balRange) * dims.usableHeight,
+            balance: d.balance,
+            status: d.status
+          }));
+
+          const segments = [];
+          for (let i = 1; i < coords.length; i++) {
+            const a = coords[i - 1], b = coords[i];
+            const color = b.status === 'upcoming' ? (isLight ? '#94a3b8' : '#475569') : (b.balance < 0 ? '#f87171' : '#34d399');
+            segments.push({ d: `M ${a.x} ${a.y} L ${b.x} ${b.y} L ${b.x} ${zeroY} L ${a.x} ${zeroY} Z`, color });
+          }
+          return segments;
         },
 
         addTransaction() {
