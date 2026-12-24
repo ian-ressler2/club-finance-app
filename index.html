@@ -471,9 +471,9 @@
     <aside class="hidden lg:flex flex-col gap-1 w-56 flex-none p-3 border-r border-[var(--cc-border)] bg-[var(--cc-surface)]">
       <button type="button" x-show="can('officer')" @click="openTxForm()" class="rc-btn mb-3">+ New transaction</button>
       <button type="button" @click="go('home')" class="rc-nav" :class="view === 'home' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-      <button type="button" @click="go('members')" class="rc-nav" :class="view === 'members' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4.5a4 4 0 0 1 0 7M18 15c2.5.6 4 2.6 4 6"/></svg><span>Members</span><span x-show="can('officer') && Object.keys(clubJoinRequests).length" class="rc-badge" x-text="Object.keys(clubJoinRequests).length"></span></button>
-      <button type="button" @click="go('budgets')" class="rc-nav" :class="view === 'budgets' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Budgets</span></button>
-      <button type="button" @click="go('reports')" class="rc-nav" :class="view === 'reports' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M12 20V4M20 20v-7"/></svg><span>Reports</span></button>
+      <button type="button" x-show="!restricted" @click="go('members')" class="rc-nav" :class="view === 'members' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4.5a4 4 0 0 1 0 7M18 15c2.5.6 4 2.6 4 6"/></svg><span>Members</span><span x-show="can('officer') && Object.keys(clubJoinRequests).length" class="rc-badge" x-text="Object.keys(clubJoinRequests).length"></span></button>
+      <button type="button" @click="go('budgets')" class="rc-nav" :class="view === 'budgets' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span x-text="restricted ? 'Sign-ups' : 'Budgets'">Budgets</span></button>
+      <button type="button" x-show="!restricted" @click="go('reports')" class="rc-nav" :class="view === 'reports' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M12 20V4M20 20v-7"/></svg><span>Reports</span></button>
       <button type="button" @click="go('me')" class="rc-nav" :class="view === 'me' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>My balance</span><span x-show="openRequests().length" class="rc-badge" x-text="openRequests().length"></span></button>
       <button type="button" x-show="can('admin')" @click="openClubSettings()" class="rc-nav mt-auto"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Club settings</span></button>
     </aside>
@@ -485,7 +485,30 @@
 
     <div class="max-w-6xl mx-auto">
     <!-- ================= HOME ================= -->
-    <div x-show="view === 'home'" class="space-y-4">
+    <div x-show="view === 'home' && restricted" x-cloak class="space-y-4">
+      <section class="rc-card rc-hero p-5">
+        <p class="rc-label">Club balance</p>
+        <p class="text-4xl font-extrabold tabular-nums" x-text="summary ? money(Number(summary.bank) + Number(summary.cash)) : '—'"></p>
+        <p class="text-[13px] text-[var(--cc-text-muted)]" x-text="summary ? 'Bank ' + money(summary.bank) + ' · Cash ' + money(summary.cash) + ' · as of ' + formatDate(summary.asOf) : 'An officer needs to open the club once to share the totals.'"></p>
+      </section>
+      <section class="rc-card p-5">
+        <button type="button" @click="go('me')" class="rc-row w-full text-left"><span class="rc-ico">👤</span><span class="flex-1 text-[13px]">My balance &amp; reimbursements<span class="block text-[var(--cc-text-muted)]" x-text="!myAccount().found ? 'Not on the roster yet' : myAccount().total > 0 ? 'You owe ' + money(myAccount().total) : 'You are paid up'"></span></span><span>›</span></button>
+        <button type="button" @click="go('budgets')" class="rc-row w-full text-left"><span class="rc-ico">🏊</span><span class="flex-1 text-[13px]">Meet sign-ups<span class="block text-[var(--cc-text-muted)]" x-text="openEvents().length ? openEvents().length + ' open' : 'None open right now'"></span></span><span>›</span></button>
+      </section>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <template x-for="section in [['Money in', summary?.income], ['Money out', summary?.spending]]" :key="section[0]">
+          <section class="rc-card p-5">
+            <h2 class="rc-h" x-text="section[0] + (summary?.period ? ' · ' + summary.period : '')"></h2>
+            <p x-show="!Object.values(section[1] || {}).length" class="rc-empty">Nothing yet.</p>
+            <template x-for="row in Object.values(section[1] || {})" :key="row[0]">
+              <div class="rc-row"><span class="flex-1 text-[13px]" x-text="row[0]"></span><span class="text-[13px] font-semibold tabular-nums" x-text="money(row[1])"></span></div>
+            </template>
+          </section>
+        </template>
+      </div>
+    </div>
+
+    <div x-show="view === 'home' && !restricted" class="space-y-4">
       <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
         <section class="rc-card rc-hero p-5 xl:col-span-2">
           <div class="flex items-start justify-between gap-3">
@@ -526,7 +549,7 @@
 
         <section class="rc-card p-5">
           <h2 class="rc-h mb-2">Needs attention</h2>
-          <button type="button" @click="go('me')" class="rc-row w-full text-left"><span class="rc-ico">👤</span><span class="flex-1 text-[13px]">My balance &amp; reimbursements<span class="block text-[var(--cc-text-muted)]" x-text="!myRosterEntry() ? 'Not on the roster yet' : owedBy(myRosterEntry()).total > 0 ? 'You owe ' + money(owedBy(myRosterEntry()).total) : 'You are paid up'"></span></span><span>›</span></button>
+          <button type="button" @click="go('me')" class="rc-row w-full text-left"><span class="rc-ico">👤</span><span class="flex-1 text-[13px]">My balance &amp; reimbursements<span class="block text-[var(--cc-text-muted)]" x-text="!myAccount().found ? 'Not on the roster yet' : myAccount().total > 0 ? 'You owe ' + money(myAccount().total) : 'You are paid up'"></span></span><span>›</span></button>
           <button type="button" x-show="openEvents().length" @click="go('budgets')" class="rc-row w-full text-left"><span class="rc-ico">🏊</span><span class="flex-1 text-[13px]"><b x-text="openEvents().length"></b> sign-up(s) open<span class="block text-[var(--cc-text-muted)]" x-text="openEvents().map(e => e.title + (isSignedUp(e) ? ' (you are in)' : '')).join(', ')"></span></span><span>›</span></button>
           <button type="button" x-show="openRequests().length" @click="go('me')" class="rc-row w-full text-left"><span class="rc-ico">🧾</span><span class="flex-1 text-[13px]"><b x-text="openRequests().length"></b> reimbursement(s) to review</span><span>›</span></button>
           <button type="button" x-show="can('officer') && debtors().length" @click="showReminders = true" class="rc-row w-full text-left"><span class="rc-ico">✉</span><span class="flex-1 text-[13px]">Send reminders to <b x-text="debtors().length"></b> member(s) who owe</span><span>›</span></button>
@@ -955,7 +978,7 @@
 
     <!-- ================= BUDGETS ================= -->
     <div x-show="view === 'budgets'" x-cloak class="space-y-4">
-      <h1 class="rc-title">Budgets &amp; events</h1>
+      <h1 class="rc-title" x-text="restricted ? 'Meet sign-ups' : 'Budgets &amp; events'">Budgets &amp; events</h1>
       <section class="rc-card p-5">
         <h2 class="rc-h">Meet sign-ups</h2>
         <p class="text-[12px] text-[var(--cc-text-muted)] mb-2">Members add themselves. When the list is final, an officer charges everyone on it.</p>
@@ -996,7 +1019,7 @@
           <button type="submit" class="rc-btn col-span-2">Open sign-ups</button>
         </form>
       </section>
-      <section class="rc-card p-5">
+      <section class="rc-card p-5" x-show="!restricted">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <h2 class="rc-h">Semester spending limits</h2>
           <select class="rc-input !w-auto" @change="limitPeriod = $event.target.value">
@@ -1020,7 +1043,7 @@
         </template>
         <p x-show="!can('officer') && !limitRows(limitPeriod || semesterOf(todayStr).key).some(r => r.limit)" class="rc-empty">No limits set for this semester.</p>
       </section>
-      <div class="rc-card flex flex-col">
+      <div class="rc-card flex flex-col" x-show="!restricted">
       <div class="flex-1 min-h-0 overflow-y-auto px-5 py-3 space-y-2">
         <template x-if="sortedBudgets().length === 0">
           <p class="text-center py-8 text-[11px] italic text-[var(--cc-text-muted)]">No budgets yet. Create one to start planning an event.</p>
@@ -1058,17 +1081,17 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         <section class="rc-card p-5">
           <p class="rc-label">You owe</p>
-          <p class="text-4xl font-extrabold tabular-nums" x-text="money(Math.max(0, owedBy(myRosterEntry()).total))"></p>
-          <p x-show="owedBy(myRosterEntry()).total < 0" class="text-[13px] text-emerald-500 font-semibold" x-text="'The club owes you ' + money(-owedBy(myRosterEntry()).total)"></p>
-          <p x-show="!myRosterEntry()" class="text-[13px] text-[var(--cc-text-muted)] mt-2">Your login isn't matched to the roster. Ask an officer to add you using the same name as your account.</p>
-          <template x-for="i in owedBy(myRosterEntry()).items" :key="i.id">
+          <p class="text-4xl font-extrabold tabular-nums" x-text="money(Math.max(0, myAccount().total))"></p>
+          <p x-show="myAccount().total < 0" class="text-[13px] text-emerald-500 font-semibold" x-text="'The club owes you ' + money(-myAccount().total)"></p>
+          <p x-show="!myAccount().found" class="text-[13px] text-[var(--cc-text-muted)] mt-2">Your login isn't matched to the roster. Ask an officer to add you using the same name as your account.</p>
+          <template x-for="i in myAccount().items" :key="i.id">
             <div class="rc-row"><span class="flex-1 text-[13px]" x-text="i.label"></span><span class="text-[13px] font-semibold tabular-nums" x-text="(i.amount < 0 ? '−' : '') + money(Math.abs(i.amount))"></span></div>
           </template>
-          <a x-show="payLink() && owedBy(myRosterEntry()).total > 0" :href="payLink() || null" target="_blank" rel="noopener noreferrer" class="rc-btn inline-block mt-3">Pay now</a>
-          <p x-show="payInfo.note && owedBy(myRosterEntry()).total > 0" class="text-[13px] text-[var(--cc-text-muted)] mt-2 whitespace-pre-line" x-text="payInfo.note"></p>
+          <a x-show="payLink() && myAccount().total > 0" :href="payLink() || null" target="_blank" rel="noopener noreferrer" class="rc-btn inline-block mt-3">Pay now</a>
+          <p x-show="payInfo.note && myAccount().total > 0" class="text-[13px] text-[var(--cc-text-muted)] mt-2 whitespace-pre-line" x-text="payInfo.note"></p>
           <h2 class="rc-h mt-5 mb-1">History</h2>
-          <p x-show="!myHistory().length" class="rc-empty">No payments yet.</p>
-          <template x-for="t in myHistory()" :key="t.id">
+          <p x-show="!myAccount().history.length" class="rc-empty">No payments yet.</p>
+          <template x-for="t in myAccount().history" :key="t.id">
             <div class="rc-row"><span class="flex-1 text-[13px]" x-text="t.source"></span><span class="text-[12px] text-[var(--cc-text-muted)]" x-text="formatDate(t.date)"></span><span class="text-[13px] font-semibold tabular-nums" x-text="(t.type === 'deposit' ? 'You paid ' : 'Paid to you ') + money(t.amount)"></span></div>
           </template>
         </section>
@@ -1379,6 +1402,10 @@
         </div>
         <button type="submit" class="w-full bg-[var(--cc-primary)] hover:brightness-110 text-white text-sm font-bold py-2 rounded-lg transition">Save Changes</button>
       </form>
+        <label class="flex items-start gap-2 text-[13px] my-3">
+          <input type="checkbox" class="mt-0.5" :checked="privateMode" @change="setPrivateMode($event.target.checked)">
+          <span><b>Private member balances</b><span class="block text-[12px] text-[var(--cc-text-muted)]">Viewers see only their own balance, sign-ups and club totals. Officers and admins still see everything.</span></span>
+        </label>
 
       <div class="pt-3 border-t border-[var(--cc-border)]">
         <p class="text-[10px] font-bold uppercase tracking-wider text-rose-400 mb-1.5">Danger Zone</p>
@@ -1693,10 +1720,11 @@
   <!-- BOTTOM TAB BAR (phones and tablets) -->
   <nav x-show="user && activeClubId" x-cloak class="lg:hidden fixed bottom-0 inset-x-0 bg-[var(--cc-surface)] border-t border-[var(--cc-border)] flex items-stretch z-40" style="padding-bottom: env(safe-area-inset-bottom);">
     <button type="button" @click="go('home')" class="rc-tab" :class="view === 'home' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-    <button type="button" @click="go('members')" class="rc-tab" :class="view === 'members' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4.5a4 4 0 0 1 0 7M18 15c2.5.6 4 2.6 4 6"/></svg><span>Members</span></button>
+    <button type="button" x-show="!restricted" @click="go('members')" class="rc-tab" :class="view === 'members' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4.5a4 4 0 0 1 0 7M18 15c2.5.6 4 2.6 4 6"/></svg><span>Members</span></button>
     <button type="button" x-show="can('officer')" @click="openTxForm()" class="rc-fab" aria-label="New transaction">+</button>
-    <button type="button" @click="go('budgets')" class="rc-tab" :class="view === 'budgets' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Budgets</span></button>
-    <button type="button" @click="go('reports')" class="rc-tab" :class="view === 'reports' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M12 20V4M20 20v-7"/></svg><span>Reports</span></button>
+    <button type="button" @click="go('budgets')" class="rc-tab" :class="view === 'budgets' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span x-text="restricted ? 'Sign-ups' : 'Budgets'">Budgets</span></button>
+    <button type="button" x-show="restricted" @click="go('me')" class="rc-tab" :class="view === 'me' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>My balance</span></button>
+    <button type="button" x-show="!restricted" @click="go('reports')" class="rc-tab" :class="view === 'reports' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M12 20V4M20 20v-7"/></svg><span>Reports</span></button>
   </nav>
 
   <!-- WORKDAY IMPORT PREVIEW -->
@@ -1875,7 +1903,7 @@
   <!-- APP STATE & FIREBASE ENGINE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, onValue, set, update, get, push, query, limitToLast, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, onValue, set, update, get, push, query, limitToLast, orderByChild, equalTo, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail, EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import Alpine from "https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/module.esm.js";
 
@@ -2297,13 +2325,13 @@
         },
 
         _teardownAll() {
-          [this._userUnsub, this._dataUnsub, this._membersUnsub, this._requestsUnsub, this._activityUnsub, this._reimbUnsub].forEach(u => { if (u) u(); });
-          if (this._eventsUnsub) this._eventsUnsub();
-          this._reimbUnsub = this._eventsUnsub = null;
-          this._userUnsub = this._dataUnsub = this._membersUnsub = this._requestsUnsub = this._activityUnsub = null;
+          if (this._userUnsub) this._userUnsub();
+          this._userUnsub = null;
+          this.detachClub();
         },
 
         resetAll() {
+          this.privateMode = this.restricted = false;
           this.myClubs = {};
           this.pendingRequests = {};
           this.activeClubId = null;
@@ -2335,6 +2363,7 @@
           this.limits = {};
           this.requests = {};
           this.events = {};
+          this.summary = this.myView = null;
           this.showClear = false;
           this.showReminders = this.showHandoff = false;
           this.limitPeriod = '';
@@ -2353,6 +2382,8 @@
             Object.keys(this.myClubs).forEach(id => this.resolveClubName(id));
             if (this.activeClubId && !this.myClubs[this.activeClubId]) {
               this.leaveClub();
+            } else if (this.activeClubId && this._redecide && this._clubUnsubs.length > 1) {
+              this._redecide();
             }
           });
         },
@@ -2529,6 +2560,7 @@
         },
 
         go(view) {
+          if (this.restricted && (view === 'members' || view === 'reports')) view = 'me';
           this.view = view;
           this.$nextTick(() => { const m = document.querySelector('main'); if (m) m.scrollTop = 0; });
         },
@@ -2650,8 +2682,8 @@
         },
 
         isSignedUp(e) {
-          const me = this.myRosterEntry();
-          return !!e.signups[this.user?.uid] || !!(me && e.signups['r-' + me.id]);
+          const me = this.myAccount().memberId;
+          return !!e.signups[this.user?.uid] || !!(me && e.signups['r-' + me]);
         },
 
         // What each person will pay, in cents, so a split total adds up exactly.
@@ -2680,10 +2712,10 @@
 
         async toggleSignup(e) {
           if (e.charged || !this.user) return;
-          const me = this.myRosterEntry();
-          const officerEntry = me && e.signups['r-' + me.id];
+          const me = this.myAccount().memberId;
+          const officerEntry = me && e.signups['r-' + me];
           if (officerEntry && !this.can('officer')) { this.toast('An officer added you — ask them to remove you.', 'info'); return; }
-          const key = officerEntry ? 'r-' + me.id : this.user.uid;
+          const key = officerEntry ? 'r-' + me : this.user.uid;
           const value = e.signups[key] ? null : { uid: this.user.uid, name: (this.clubMembers[this.user.uid]?.name || this.user.name || this.user.email).slice(0, 80) };
           try { await set(this.eventPath(e.id, '/signups/' + key), value); this.toast(value ? `You're signed up for ${e.title}` : 'Removed from the list', value ? 'success' : 'info'); }
           catch (err) { this.toast('Could not change that — sign-ups may be closed.', 'info'); }
@@ -2785,7 +2817,8 @@
 
         // "Paid" comes from the books, so deleting that transaction reopens the request.
         requestState(r) {
-          return this.transactions.some(t => t.requestId === r.id) ? 'paid' : r.status;
+          const paid = this.transactions.some(t => t.requestId === r.id) || (this.restricted && this.myAccount().history.some(h => h.id === 'rq-' + r.id));
+          return paid ? 'paid' : r.status;
         },
 
         myRequests() {
@@ -2936,9 +2969,9 @@
           this.showReport = true;
         },
 
-        getReport() {
+        getReport(key = this.reportPeriod) {
           const periods = this.getReportPeriods();
-          const period = periods.find(p => p.key === this.reportPeriod) || periods[0];
+          const period = periods.find(p => p.key === key) || periods[0];
           const sign = t => (t.type === 'deposit' ? 1 : -1) * toCents(t.amount);
           const cleared = this.transactions.filter(t => t.date <= this.todayStr && t.date <= period.to);
           const items = cleared.filter(t => t.date >= period.from).sort((a, b) => a.date.localeCompare(b.date));
@@ -3103,10 +3136,7 @@
         },
 
         leaveClub() {
-          [this._dataUnsub, this._membersUnsub, this._requestsUnsub, this._activityUnsub, this._reimbUnsub].forEach(u => { if (u) u(); });
-          if (this._eventsUnsub) this._eventsUnsub();
-          this._reimbUnsub = this._eventsUnsub = null;
-          this._dataUnsub = this._membersUnsub = this._requestsUnsub = this._activityUnsub = null;
+          this.detachClub();
           this.activeClubId = null;
           this.clubMembers = {};
           this.clubJoinRequests = {};
@@ -3115,44 +3145,162 @@
           this.resetLocalState();
         },
 
+        _clubUnsubs: [],
+        privateMode: false, // members see only their own balance and club totals
+        restricted: false,  // ...and this login is one of those members
+        summary: null,
+        myView: null,
+
+        detachClub() {
+          this._clubUnsubs.forEach(u => u());
+          this._clubUnsubs = [];
+          clearTimeout(this._publishTimer);
+          this._published = '';
+        },
+
         attachClubListeners(clubId) {
-          this._dataUnsub = onValue(ref(db, `clubs/${clubId}`), (snapshot) => {
-            const data = snapshot.val();
+          // The privacy switch and the role decide what this login is allowed to load.
+          let first = true;
+          const decide = () => {
+            const restricted = this.privateMode && this.myRole() === 'viewer';
+            if (!first && restricted === this.restricted) return;
+            if (!first) {
+              const open = this._clubUnsubs.slice(1);
+              open.forEach(u => u());
+              this._clubUnsubs = this._clubUnsubs.slice(0, 1);
+              this.resetLocalState();
+              this.view = 'home';
+            }
+            first = false;
+            this.restricted = restricted;
+            this.attachDataListeners(clubId, restricted);
+          };
+          this._redecide = decide;
+          this._clubUnsubs.push(onValue(ref(db, `clubs/${clubId}/private`), (snap) => {
+            this.privateMode = snap.val() === true;
+            // Let the unsubscribe handle get stored before adding more.
+            queueMicrotask(() => { if (this.activeClubId === clubId) { decide(); this.schedulePublish(); } });
+          }));
+        },
+
+        attachDataListeners(clubId, restricted) {
+          const listen = (target, cb) => this._clubUnsubs.push(onValue(target, cb, () => {}));
+          const at = path => ref(db, `clubs/${clubId}/${path}`);
+          const gone = () => {
+            if (this.activeClubId !== clubId) return;
+            this.toast('This club no longer exists', 'info');
+            this.leaveClub();
+          };
+          const loaded = () => {
             this.clubDataLoaded = true;
             if (!this._timelineScrolledOnce) {
               this._timelineScrolledOnce = true;
               this.scrollTimelineToToday();
             }
-            if (!data) {
-              if (this.activeClubId === clubId) {
-                this.toast('This club no longer exists', 'info');
-                this.leaveClub();
-              }
-              return;
-            }
+          };
+
+          listen(at('members'), snap => { this.clubMembers = snap.val() || {}; this.schedulePublish(); });
+          listen(at('events'), snap => { this.events = snap.val() || {}; });
+
+          if (restricted) {
+            listen(at('name'), snap => { loaded(); if (snap.val() === null) return gone(); this.clubName = snap.val(); });
+            listen(at('contactEmail'), snap => { this.clubContactEmail = snap.val() || ''; });
+            listen(at('theme'), snap => { this.clubTheme = snap.val() || {}; });
+            listen(at('shared'), snap => { this.summary = snap.val(); this.payInfo = { link: snap.val()?.payInfo?.link || '', note: snap.val()?.payInfo?.note || '' }; });
+            listen(at(`memberViews/${this.user.uid}`), snap => { this.myView = snap.val(); });
+            listen(query(at('requests'), orderByChild('uid'), equalTo(this.user.uid)), snap => { this.requests = snap.val() || {}; });
+            return;
+          }
+
+          listen(ref(db, `clubs/${clubId}`), (snapshot) => {
+            const data = snapshot.val();
+            loaded();
+            if (!data) return gone();
             this.clubName = data.name ?? '';
             this.clubContactEmail = data.contactEmail ?? '';
             this.clubTheme = data.theme ?? {};
             const remote = normalizeFinance(data.financeData);
             Object.assign(this, this._base ? mergeFinance(JSON.parse(this._base), this.localFinance(), remote) : remote);
             this._base = JSON.stringify(remote);
+            this.schedulePublish();
           });
-          this._membersUnsub = onValue(ref(db, `clubs/${clubId}/members`), (snap) => {
-            this.clubMembers = snap.val() || {};
-          });
-          this._requestsUnsub = onValue(ref(db, `clubs/${clubId}/joinRequests`), (snap) => {
-            this.clubJoinRequests = snap.val() || {};
-          });
-          this._eventsUnsub = onValue(ref(db, `clubs/${clubId}/events`), (snap) => {
-            this.events = snap.val() || {};
-          });
-          this._reimbUnsub = onValue(ref(db, `clubs/${clubId}/requests`), (snap) => {
-            this.requests = snap.val() || {};
-          });
-          this._activityUnsub = onValue(query(ref(db, `clubs/${clubId}/activityLog`), limitToLast(50)), (snap) => {
+          listen(at('joinRequests'), snap => { this.clubJoinRequests = snap.val() || {}; });
+          listen(at('requests'), snap => { this.requests = snap.val() || {}; this.schedulePublish(); });
+          listen(query(at('activityLog'), limitToLast(50)), snap => {
             const data = snap.val() || {};
             this.activityLog = Object.values(data).sort((a, b) => new Date(b.ts) - new Date(a.ts));
           });
+        },
+
+        // ---------- PRIVATE MEMBER BALANCES ----------
+        // Members of a private club cannot read the books, so officers' screens publish
+        // two small things for them: club totals, and each member's own account.
+        schedulePublish() {
+          clearTimeout(this._publishTimer);
+          if (this.privateMode) this._publishTimer = setTimeout(() => this.publishViews().catch(() => {}), 500);
+        },
+
+        memberSnapshot(uid) {
+          const name = (this.clubMembers[uid]?.name || '').trim().toLowerCase();
+          const m = this.roster.find(m => m.uid === uid) || this.roster.find(m => !m.uid && name && (m.name || '').trim().toLowerCase() === name) || null;
+          const charges = new Set((m?.charges || []).map(c => c.id));
+          const mine = new Set(this.requestList().filter(r => r.uid === uid).map(r => r.id));
+          const history = this.transactions.filter(t => (m && (t.duesFor === m.id || charges.has(t.memberChargeId))) || mine.has(t.requestId))
+            .concat(this.countedElsewhere(m)).sort((a, b) => b.date.localeCompare(a.date))
+            .map(({ id, source, date, amount, type }) => ({ id, source, date, amount: Number(amount), type }));
+          return { memberId: m?.id || null, ...this.owedBy(m), history };
+        },
+
+        async publishViews() {
+          const club = this.activeClubId;
+          if (!club || !this.privateMode || !this.can('officer') || !this._base || !Object.keys(this.clubMembers).length) return;
+          const semester = this.semesterOf(this.todayStr), totals = this.getReport(semester.key);
+          const data = {
+            shared: { asOf: this.todayStr, bank: this.getCurrentBalance(), cash: this.getCashOnHand(), period: semester.label,
+              income: totals.income, spending: totals.spending, payInfo: this.payInfo },
+            memberViews: Object.fromEntries(Object.keys(this.clubMembers).map(uid => [uid, this.memberSnapshot(uid)]))
+          };
+          const json = JSON.stringify(data);
+          if (json === this._published) return;
+          this._published = json;
+          try {
+            await update(ref(db, `clubs/${club}`), JSON.parse(json));
+          } catch (e) {
+            this._published = '';
+            throw e;
+          }
+        },
+
+        async setPrivateMode(on) {
+          if (!this.can('admin')) return;
+          const club = this.activeClubId;
+          try {
+            if (on) {
+              // Publish first, so members never land on an empty page.
+              this.privateMode = true;
+              await this.publishViews();
+              await set(ref(db, `clubs/${club}/private`), true);
+            } else {
+              await set(ref(db, `clubs/${club}/private`), null);
+              await update(ref(db, `clubs/${club}`), { shared: null, memberViews: null });
+              this._published = '';
+            }
+            this.logActivity(on ? 'made member balances private' : 'made member balances visible to the whole club');
+            this.toast(on ? 'Member balances are now private' : 'Everyone in the club can see the books again');
+          } catch (e) {
+            this.privateMode = !on;
+            this.toast('Could not change that setting — try again.', 'info');
+          }
+        },
+
+        // The signed-in person's own account, wherever it comes from.
+        myAccount() {
+          if (this.restricted) {
+            const v = this.myView || {};
+            return { found: !!v.memberId, memberId: v.memberId || null, items: Object.values(v.items || {}), total: Number(v.total) || 0, history: Object.values(v.history || {}) };
+          }
+          const me = this.myRosterEntry();
+          return { found: !!me, memberId: me?.id || null, ...this.owedBy(me), history: this.myHistory() };
         },
 
         logActivity(action, tag) {
