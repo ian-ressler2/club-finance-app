@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ClubCash</title>
+  <title>Club Cash Refreshed</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2334d399'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='47' fill='url(%23g)' stroke='%23065f46' stroke-width='3'/%3E%3Ccircle cx='50' cy='30' r='17' fill='none' stroke='%23ffffff' stroke-width='9' stroke-linecap='round' stroke-dasharray='80 26.8' transform='rotate(45 50 30)'/%3E%3Ccircle cx='50' cy='70' r='17' fill='none' stroke='%23ffffff' stroke-width='9' stroke-linecap='round' stroke-dasharray='80 26.8' transform='rotate(225 50 70)'/%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -56,9 +57,55 @@
          whole surface underneath it. */
       --cc-border: color-mix(in srgb, var(--cc-primary) 25%, var(--cc-neutral-border));
     }
+    /* ---------- Club Cash Refreshed ---------- */
+    body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; --cc-border: var(--cc-neutral-border) !important; color: var(--cc-text); }
+    :root { --cc-neutral-bg:#0b0d12; --cc-neutral-surface:#14171f; --cc-neutral-chip:#1f232e; --cc-neutral-border:#272c38; }
+    :root[data-theme="light"] { --cc-neutral-bg:#f4f5f7; --cc-neutral-surface:#ffffff; --cc-neutral-chip:#eef0f3; --cc-neutral-border:#e3e6eb; }
+    ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: var(--cc-neutral-border, #555); }
+    /* raise the very small type used in the older markup */
+    .text-\[8px\] { font-size: 11px !important; } .text-\[9px\] { font-size: 11.5px !important; }
+    .text-\[10px\] { font-size: 12.5px !important; } .text-\[11px\] { font-size: 13px !important; } .text-xs { font-size: 13px !important; }
+    .rc-card { background: var(--cc-surface); border: 1px solid var(--cc-border); border-radius: 18px; }
+    .rc-hero { background: linear-gradient(135deg, color-mix(in srgb, var(--cc-primary) 14%, var(--cc-surface)), var(--cc-surface) 60%); }
+    .rc-acct { background: var(--cc-surface); border: 1px solid var(--cc-border); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+    .rc-title { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+    .rc-h { font-size: 15px; font-weight: 700; }
+    .rc-label { font-size: 12.5px; font-weight: 600; color: var(--cc-text-muted); }
+    .rc-link { font-size: 13px; font-weight: 600; color: var(--cc-primary); white-space: nowrap; }
+    .rc-btn { background: var(--cc-primary); color: #fff; font-weight: 700; font-size: 14px; border-radius: 999px; padding: 10px 18px; }
+    .rc-input { background: var(--cc-bg); border: 1px solid var(--cc-border); border-radius: 8px; padding: 6px 8px; color: var(--cc-text); }
+    .rc-qa { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; min-width: 0; }
+    .rc-qa span { width: 48px; height: 48px; border-radius: 999px; display: grid; place-items: center; font-size: 20px; background: color-mix(in srgb, var(--cc-primary) 18%, var(--cc-surface)); transition: transform .15s; }
+    .rc-qa:hover span { transform: translateY(-2px); }
+    .rc-row { display: flex; align-items: center; gap: 12px; padding: 11px 4px; border-bottom: 1px solid var(--cc-border); }
+    .rc-row:hover { background: color-mix(in srgb, var(--cc-chip) 55%, transparent); }
+    .rc-ico { width: 36px; height: 36px; flex: none; border-radius: 999px; display: grid; place-items: center; background: var(--cc-chip); font-weight: 800; }
+    .rc-ico.in { background: rgba(16,185,129,.16); color: #10b981; } .rc-ico.out { background: rgba(244,63,94,.14); color: #f43f5e; }
+    .rc-pos { color: #10b981; } .rc-x { color: var(--cc-text-muted); width: 24px; flex: none; } .rc-x:hover { color: #f43f5e; }
+    .rc-pill { font-size: 11px; background: var(--cc-chip); border-radius: 999px; padding: 1px 8px; }
+    .rc-empty { text-align: center; padding: 24px 0; font-size: 13px; color: var(--cc-text-muted); }
+    .rc-bar { height: 8px; border-radius: 99px; background: var(--cc-chip); overflow: hidden; } .rc-bar div { height: 100%; background: var(--cc-primary); }
+    .rc-seg { display: inline-flex; background: var(--cc-chip); border-radius: 999px; padding: 3px; }
+    .rc-seg button { font-size: 12.5px; font-weight: 700; padding: 4px 12px; border-radius: 999px; color: var(--cc-text-muted); }
+    .rc-seg button.on { background: var(--cc-surface); color: var(--cc-text); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+    .rc-nav { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--cc-text-muted); text-align: left; }
+    .rc-nav:hover { background: var(--cc-chip); } .rc-nav.on { background: color-mix(in srgb, var(--cc-primary) 16%, transparent); color: var(--cc-text); }
+    .rc-badge { margin-left: auto; font-size: 11px; background: #f59e0b; color: #111; border-radius: 99px; padding: 0 7px; }
+    .rc-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; font-size: 11px; font-weight: 600; color: var(--cc-text-muted); }
+    .rc-tab.on { color: var(--cc-primary); }
+    .rc-fab { align-self: center; flex: none; width: 52px; height: 52px; margin: -18px 6px 0; border-radius: 999px; background: var(--cc-primary); color: #fff; font-size: 28px; line-height: 1; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+    /* dialogs: size to content; slide up as sheets on phones */
+    .fixed.inset-0.z-50 > div, .fixed.inset-0.z-50 > template + div { border-radius: 20px; }
+    .fixed.inset-0.z-50 [class*="h-[80vh]"] { height: auto !important; max-height: 88vh; }
+    @media (max-width: 639px) {
+      .fixed.inset-0.z-50 { align-items: flex-end !important; padding: 0 !important; }
+      .fixed.inset-0.z-50 > div { width: 100% !important; max-width: none !important; max-height: 92vh; border-radius: 22px 22px 0 0; }
+      input:not([type=checkbox]):not([type=range]):not([type=color]), select { font-size: 16px !important; }
+    }
+    @media (max-width: 1023px) { .toast-stack { bottom: calc(env(safe-area-inset-bottom) + 5rem) !important; } }
   </style>
 </head>
-<body class="bg-[var(--cc-bg)] text-slate-100 h-screen w-screen flex flex-col font-sans antialiased overflow-y-auto" x-data="financeApp()" x-cloak
+<body class="bg-[var(--cc-bg)] text-[var(--cc-text)] h-screen w-screen flex flex-col font-sans antialiased overflow-y-auto" x-data="financeApp()" x-cloak @keydown.escape.window="closeDialogs()"
       :style="'--cc-primary:' + (clubTheme.primary || '#059669') + '; --cc-accent:' + (clubTheme.accent || '#2563eb') + '; --cc-highlight:' + (clubTheme.highlight || '#f59e0b') + ';'">
 
   <!-- AUTH GATE (person-level account, no club tied to it) -->
@@ -289,7 +336,6 @@
         <span x-show="Object.keys(clubJoinRequests).length > 0 && can('officer')" class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 animate-pulse whitespace-nowrap">
           <span class="sm:hidden" x-text="Object.keys(clubJoinRequests).length"></span><span class="hidden sm:inline" x-text="Object.keys(clubJoinRequests).length + ' pending'"></span>
         </span>
-        <button @click="showActivityLog = true" class="text-[10px] font-bold text-[var(--cc-text-muted)] hover:text-[var(--cc-text)] px-2 sm:px-2.5 py-1.5 rounded-lg border border-[var(--cc-border)] hover:border-[var(--cc-border)] transition" title="View activity log">📜<span class="hidden sm:inline"> Activity</span></button>
 
         <div class="relative" @click.outside="showAccountMenu = false">
           <button @click="showAccountMenu = !showAccountMenu" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black text-white border-2 transition" :class="avatarColor(user?.name || user?.email) + ' ' + (showAccountMenu ? 'border-slate-400' : 'border-[var(--cc-border)] hover:border-slate-500')" :title="user?.name || user?.email" x-text="initials(user?.name || user?.email)"></button>
@@ -342,106 +388,81 @@
     </div>
   </header>
 
-  <!-- MAIN LAYOUT -->
-  <main x-show="user && activeClubId" class="relative flex-1 min-h-0 w-full p-4 pb-20 sm:pb-4 grid grid-rows-[auto_auto_minmax(380px,1fr)] gap-4 max-w-[1600px] mx-auto overflow-y-auto">
+  <!-- APP SHELL -->
+  <div x-show="user && activeClubId" class="flex flex-1 min-h-0 w-full">
+    <aside class="hidden lg:flex flex-col gap-1 w-56 flex-none p-3 border-r border-[var(--cc-border)] bg-[var(--cc-surface)]">
+      <button type="button" x-show="can('officer')" @click="openTxForm()" class="rc-btn mb-3">+ New transaction</button>
+      <button type="button" @click="go('home')" class="rc-nav" :class="view === 'home' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+      <button type="button" @click="go('members')" class="rc-nav" :class="view === 'members' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4.5a4 4 0 0 1 0 7M18 15c2.5.6 4 2.6 4 6"/></svg><span>Members</span><span x-show="can('officer') && Object.keys(clubJoinRequests).length" class="rc-badge" x-text="Object.keys(clubJoinRequests).length"></span></button>
+      <button type="button" @click="go('budgets')" class="rc-nav" :class="view === 'budgets' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Budgets</span></button>
+      <button type="button" @click="go('reports')" class="rc-nav" :class="view === 'reports' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M12 20V4M20 20v-7"/></svg><span>Reports</span></button>
+      <button type="button" x-show="can('admin')" @click="openClubSettings()" class="rc-nav mt-auto"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Club settings</span></button>
+    </aside>
 
-    <!-- CLUB LOADING OVERLAY -->
+  <main class="relative flex-1 min-w-0 min-h-0 overflow-y-auto p-4 lg:p-6 pb-28 lg:pb-8">
     <div x-show="!clubDataLoaded" x-transition:leave="transition ease-in duration-300" x-transition:leave-end="opacity-0" class="absolute inset-0 bg-[var(--cc-bg)] z-30 flex items-center justify-center">
-      <div class="flex items-center gap-2.5 text-[var(--cc-text-muted)] text-sm font-semibold">
-        <span class="w-4 h-4 border-2 border-[var(--cc-border)] border-t-emerald-400 rounded-full animate-spin"></span>
-        Loading club…
-      </div>
+      <div class="flex items-center gap-2.5 text-[var(--cc-text-muted)] text-sm font-semibold"><span class="w-4 h-4 border-2 border-[var(--cc-border)] border-t-emerald-400 rounded-full animate-spin"></span>Loading club…</div>
     </div>
 
-    <!-- SHORTFALL WARNING -->
-    <div x-show="getShortfallWarning()" x-transition class="row-start-1 flex-none flex items-center gap-2 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold px-3.5 py-2 rounded-xl">
-      <span>⚠️</span>
-      <span>Balance is projected to go negative around <span class="font-black" x-text="formatDate(getShortfallWarning()?.date)"></span> ($<span class="font-black" x-text="getShortfallWarning()?.balance.toFixed(2)"></span>) based on scheduled transactions.</span>
-    </div>
-
-    <!-- TOP SECTION: STAT METRICS & GRAPH -->
-    <div class="row-start-2 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-none">
-
-      <!-- LEFT: STAT CARDS -->
-      <div class="lg:col-span-4 flex flex-col justify-between gap-2.5">
-
-        <!-- Starting balances — a small boxed card (not just bare text) since it's
-             still meant to stay visually secondary to the live totals below, but
-             shouldn't look like a stray label floating with nothing around it. -->
-        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--cc-border)] bg-[color-mix(in_srgb,var(--cc-surface)_50%,transparent)]">
-          <div class="flex items-center gap-3 min-w-0">
-            <template x-if="!editingStarting">
-              <span class="text-[10px] text-[var(--cc-text-muted)] truncate">Bank Start: <span class="font-bold text-[var(--cc-text)]" x-text="'$' + Number(startingBalance).toFixed(2)"></span></span>
-            </template>
-            <template x-if="editingStarting && can('admin')">
-              <div class="flex items-center gap-1 flex-none">
-                <span class="text-[var(--cc-text-muted)] text-[10px] font-bold flex-none">Bank: $</span>
-                <input type="number" step="0.01" x-model.number="startingBalance" @change="syncToFirebase()" autofocus class="bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[10px] text-[var(--cc-text)] px-1.5 py-0.5 rounded w-16 focus:outline-none focus:border-emerald-500">
-              </div>
-            </template>
-            <template x-if="!editingStarting">
-              <span class="text-[10px] text-[var(--cc-text-muted)] truncate">Cash Start: <span class="font-bold text-[var(--cc-text)]" x-text="'$' + Number(cashStartingBalance).toFixed(2)"></span></span>
-            </template>
-            <template x-if="editingStarting && can('admin')">
-              <div class="flex items-center gap-1 flex-none">
-                <span class="text-[var(--cc-text-muted)] text-[10px] font-bold flex-none">Cash: $</span>
-                <input type="number" step="0.01" x-model.number="cashStartingBalance" @change="syncToFirebase()" class="bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[10px] text-[var(--cc-text)] px-1.5 py-0.5 rounded w-16 focus:outline-none focus:border-emerald-500">
-              </div>
-            </template>
+    <div class="max-w-6xl mx-auto">
+    <!-- ================= HOME ================= -->
+    <div x-show="view === 'home'" class="space-y-4">
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <section class="rc-card rc-hero p-5 xl:col-span-2">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="rc-label">Total balance</p>
+              <p class="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums" x-text="money(getCurrentBalance() + getCashOnHand())"></p>
+              <p class="text-[13px] text-[var(--cc-text-muted)] mt-1">Projected bank balance <span class="font-semibold text-[var(--cc-text)]" x-text="money(getProjectedBalance())"></span></p>
+            </div>
+            <button type="button" x-show="can('admin')" @click="toggleEditStarting()" class="rc-link" x-text="editingStarting ? 'Done' : 'Edit starting'"></button>
           </div>
-          <button x-show="can('admin')" @click="toggleEditStarting()" class="text-[10px] text-emerald-400 hover:underline flex-none">
-            <span x-text="editingStarting ? 'Done' : 'Edit'"></span>
-          </button>
-        </div>
+          <div class="grid grid-cols-2 gap-3 mt-4">
+            <div class="rc-acct" title="Cleared bank transactions">
+              <p class="rc-label">Bank account</p>
+              <p class="text-xl font-bold tabular-nums" x-text="money(getCurrentBalance())"></p>
+              <p x-show="!editingStarting" class="text-[12px] text-[var(--cc-text-muted)]" x-text="'Starting ' + money(startingBalance)"></p>
+              <template x-if="editingStarting && can('admin')">
+                <label class="flex items-center gap-1 text-[12px] text-[var(--cc-text-muted)]">Starting $<input type="number" step="0.01" x-model.number="startingBalance" @change="syncToFirebase()" class="rc-input w-24 !py-1"></label>
+              </template>
+            </div>
+            <div class="rc-acct" title="Physical cash">
+              <p class="rc-label">Cash on hand</p>
+              <p class="text-xl font-bold tabular-nums" x-text="money(getCashOnHand())"></p>
+              <p x-show="!editingStarting" class="text-[12px] text-[var(--cc-text-muted)]" x-text="'Starting ' + money(cashStartingBalance)"></p>
+              <template x-if="editingStarting && can('admin')">
+                <label class="flex items-center gap-1 text-[12px] text-[var(--cc-text-muted)]">Starting $<input type="number" step="0.01" x-model.number="cashStartingBalance" @change="syncToFirebase()" class="rc-input w-24 !py-1"></label>
+              </template>
+            </div>
+          </div>
+          <div class="grid grid-cols-5 gap-1 sm:flex sm:gap-6 mt-5">
+            <button type="button" x-show="can('officer')" @click="openTxForm()" class="rc-qa"><span>＋</span>Add</button>
+            <button type="button" x-show="can('officer')" @click="openBulkCharge()" class="rc-qa"><span>＄</span>Charge</button>
+            <button type="button" x-show="can('officer')" @click="showMemberForm = true" class="rc-qa"><span>👤</span>Member</button>
+            <button type="button" @click="go('budgets')" class="rc-qa"><span>📅</span>Budget</button>
+            <button type="button" @click="exportCsv()" class="rc-qa"><span>⬇</span>Export</button>
+          </div>
+        </section>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-2.5 shadow-lg border-l-2 border-l-emerald-500 hover:bg-[var(--cc-surface)] hover:scale-[1.03] hover:shadow-xl transition cursor-default" title="Bank balance including only cleared (past/today) transactions">
-            <p class="text-[9px] font-bold uppercase text-[var(--cc-text-muted)]">Current Vault</p>
-            <p class="text-xl font-black text-[var(--cc-text)] mt-0.5" x-text="'$' + getCurrentBalance().toFixed(2)"></p>
+        <section class="rc-card p-5">
+          <h2 class="rc-h mb-2">Needs attention</h2>
+          <template x-if="getShortfallWarning()">
+            <div class="rc-row"><span class="rc-ico out">!</span><p class="text-[13px]">Bank balance drops to <b x-text="money(getShortfallWarning().balance)"></b> around <b x-text="formatDate(getShortfallWarning().date)"></b></p></div>
+          </template>
+          <button type="button" x-show="can('officer') && Object.keys(clubJoinRequests).length" @click="go('members')" class="rc-row w-full text-left"><span class="rc-ico">👋</span><span class="flex-1 text-[13px]"><b x-text="Object.keys(clubJoinRequests).length"></b> join request(s) waiting</span><span>›</span></button>
+          <button type="button" x-show="roster.some(m => !m.duesPaid)" @click="go('members')" class="rc-row w-full text-left"><span class="rc-ico">⏳</span><span class="flex-1 text-[13px]"><b x-text="roster.filter(m => !m.duesPaid).length"></b> member(s) haven't paid dues</span><span>›</span></button>
+          <p x-show="!getShortfallWarning() && !roster.some(m => !m.duesPaid) && !Object.keys(clubJoinRequests).length" class="rc-empty">You're all caught up.</p>
+          <div x-show="roster.length" class="mt-4">
+            <div class="flex justify-between text-[12px] text-[var(--cc-text-muted)] mb-1"><span>Dues collected</span><span x-text="roster.filter(m => m.duesPaid).length + ' of ' + roster.length"></span></div>
+            <div class="rc-bar"><div :style="'width:' + (roster.length ? roster.filter(m => m.duesPaid).length / roster.length * 100 : 0) + '%'"></div></div>
           </div>
-          <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-2.5 shadow-lg border-l-2 border-l-amber-500 hover:bg-[var(--cc-surface)] hover:scale-[1.03] hover:shadow-xl transition cursor-default" title="Physical cash on hand, separate from the bank account">
-            <p class="text-[9px] font-bold uppercase text-[var(--cc-text-muted)]">Cash on Hand</p>
-            <p class="text-xl font-black text-[var(--cc-text)] mt-0.5" x-text="'$' + getCashOnHand().toFixed(2)"></p>
-          </div>
-          <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-2.5 shadow-lg border-l-2 border-l-blue-500 hover:bg-[var(--cc-surface)] hover:scale-[1.03] hover:shadow-xl transition cursor-default" title="Sum of all cleared bank deposits">
-            <p class="text-[9px] font-bold uppercase text-[var(--cc-text-muted)]">Total Cleared</p>
-            <p class="text-base font-black text-[var(--cc-text)] mt-0.5" x-text="'$' + getTotalClearedDeposits().toFixed(2)"></p>
-          </div>
-          <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-2.5 shadow-lg border-l-2 hover:bg-[var(--cc-surface)] hover:scale-[1.03] hover:shadow-xl transition cursor-default" style="border-left-color: var(--cc-highlight)" title="Bank balance including every scheduled transaction">
-            <p class="text-[9px] font-bold uppercase text-[var(--cc-text-muted)]">Projected Vault</p>
-            <p class="text-base font-black mt-0.5" style="color: var(--cc-highlight)" x-text="'$' + getProjectedBalance().toFixed(2)"></p>
-          </div>
-        </div>
-
-        <div class="hidden sm:flex flex-col gap-2 bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-2.5 shadow-lg">
-          <span class="text-xs font-semibold text-[var(--cc-text-muted)]">Quick Actions</span>
-          <!-- A fixed grid (not flex-wrap) so a leftover item on the last row lands
-               under its own column instead of dangling alone off to one side. -->
-          <div class="grid grid-cols-3 gap-2">
-            <button x-show="can('officer')" @click="openTxForm()" class="bg-[var(--cc-primary)] hover:brightness-110 text-white text-xs font-bold px-2 py-1.5 rounded-lg transition shadow-md">
-              + Transaction
-            </button>
-            <button x-show="can('officer')" @click="showMemberForm = !showMemberForm" class="bg-[var(--cc-accent)] hover:brightness-110 text-white text-xs font-bold px-2 py-1.5 rounded-lg transition shadow-md">
-              + Member
-            </button>
-            <button @click="openBudgetsList()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2 py-1.5 rounded-lg transition shadow-md">
-              📅 Budgets
-            </button>
-            <button @click="showBreakdown = true" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2 py-1.5 rounded-lg transition shadow-md">
-              📊 Breakdown
-            </button>
-            <button @click="exportCsv()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2 py-1.5 rounded-lg transition shadow-md">
-              ⬇ Export
-            </button>
-          </div>
-        </div>
-
+        </section>
       </div>
 
       <!-- RIGHT: GRAPH -->
-      <div class="lg:col-span-8 bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-3.5 shadow-lg flex flex-col justify-between">
+      <div class="rc-card p-4 flex flex-col">
         <div class="flex justify-between items-center mb-1 flex-wrap gap-y-1.5">
-          <h2 class="text-xs font-bold text-[var(--cc-text)] flex items-center gap-2">📈 Balance Over Time</h2>
+          <h2 class="text-xs font-bold text-[var(--cc-text)] flex items-center gap-2">Balance over time <span class="font-normal text-[var(--cc-text-muted)]">· bank</span></h2>
           <div class="flex items-center flex-wrap gap-3 text-[10px] max-w-full">
             <span class="flex items-center gap-1 text-emerald-400"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span> Cleared</span>
             <span class="flex items-center gap-1 text-[var(--cc-text-muted)]"><span class="w-2.5 h-0.5 border-b border-dashed border-slate-400 inline-block"></span> Scheduled</span>
@@ -514,18 +535,16 @@
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- ADMIN INPUT FORMS -->
-    <!-- LOWER SECTION: VERTICAL TIMELINE & ROSTER -->
-    <div class="row-start-3 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch min-h-0">
-
+    
       <!-- VERTICAL T-TIMELINE (8 cols) -->
-      <div class="lg:col-span-8 bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-3.5 shadow-lg flex flex-col min-h-[420px] lg:min-h-0">
+      <div class="rc-card p-4 flex flex-col h-[640px]">
         <div class="flex justify-between items-start mb-2 flex-none gap-2 flex-wrap">
-          <div>
-            <h2 class="text-xs font-bold text-[var(--cc-text)] flex items-center gap-2">⚖️ Vertical Timeline (Drag cards to a new date row)</h2>
-            <p class="text-[10px] text-[var(--cc-text-muted)]">Left = Deposits · Right = Withdrawals · Drop on a row's side to move date &amp; type</p>
+          <div class="flex items-center gap-3">
+            <h2 class="rc-h">Transactions</h2>
+            <div class="rc-seg">
+              <button type="button" @click="setTxView('list')" :class="txView === 'list' && 'on'">List</button>
+              <button type="button" @click="setTxView('timeline')" :class="txView === 'timeline' && 'on'">Timeline</button>
+            </div>
           </div>
           <div class="flex items-center flex-wrap gap-2 flex-none">
             <select x-model="timelineRangeMode" title="Date range for this timeline only" class="bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[10px] text-[var(--cc-text-muted)] rounded-lg px-1.5 py-0.5 focus:outline-none focus:border-emerald-500">
@@ -563,7 +582,7 @@
           </select>
         </div>
 
-        <div x-ref="timelineScroll" @scroll.passive="onTimelineScroll()" class="relative flex-1 min-h-0 overflow-y-auto border border-[var(--cc-border)] rounded-xl bg-[color-mix(in_srgb,var(--cc-bg)_60%,transparent)] px-2 py-3">
+        <div x-show="txView === 'timeline'" x-ref="timelineScroll" @scroll.passive="onTimelineScroll()" class="relative flex-1 min-h-0 overflow-y-auto border border-[var(--cc-border)] rounded-xl bg-[color-mix(in_srgb,var(--cc-bg)_60%,transparent)] px-2 py-3">
           <div class="relative">
           <!-- deposit/withdrawal side tint — a faint green wash on the left half,
                red on the right, so the two sides read as distinct zones at a glance.
@@ -628,7 +647,7 @@
                           <div class="flex items-center gap-1.5">
                             <button x-show="can('officer') && editingDateId !== item.id" @click.stop="editingDateId = item.id" type="button" class="text-[9px] text-[var(--cc-text-muted)] font-mono hover:text-emerald-400 hover:underline decoration-dashed underline-offset-2" title="Click to move this transaction to a different date" x-text="formatDate(item.date)"></button>
                             <span x-show="!can('officer')" class="text-[9px] text-[var(--cc-text-muted)] font-mono" x-text="formatDate(item.date)"></span>
-                            <input x-show="can('officer') && editingDateId === item.id" type="date" x-model="item.date" @change="syncToFirebase(); editingDateId = null" @click.stop @blur="editingDateId = null" class="text-[9px] bg-[var(--cc-bg)] border border-emerald-600 text-[var(--cc-text)] font-mono rounded px-1 py-0 w-[92px]">
+                            <input x-show="can('officer') && editingDateId === item.id" type="date" x-model="item.date" @change="applyLinks(item); syncToFirebase(); editingDateId = null" @click.stop @blur="editingDateId = null" class="text-[9px] bg-[var(--cc-bg)] border border-emerald-600 text-[var(--cc-text)] font-mono rounded px-1 py-0 w-[92px]">
                             <p class="text-[9px] text-[var(--cc-text-muted)] truncate" x-show="item.notes" x-text="item.notes"></p>
                           </div>
                         </div>
@@ -668,7 +687,7 @@
                           </div>
                           <div class="flex items-center gap-1.5 justify-end">
                             <p class="text-[9px] text-[var(--cc-text-muted)] truncate" x-show="item.notes" x-text="item.notes"></p>
-                            <input x-show="can('officer') && editingDateId === item.id" type="date" x-model="item.date" @change="syncToFirebase(); editingDateId = null" @click.stop @blur="editingDateId = null" class="text-[9px] bg-[var(--cc-bg)] border border-rose-600 text-[var(--cc-text)] font-mono rounded px-1 py-0 w-[92px]">
+                            <input x-show="can('officer') && editingDateId === item.id" type="date" x-model="item.date" @change="applyLinks(item); syncToFirebase(); editingDateId = null" @click.stop @blur="editingDateId = null" class="text-[9px] bg-[var(--cc-bg)] border border-rose-600 text-[var(--cc-text)] font-mono rounded px-1 py-0 w-[92px]">
                             <span x-show="!can('officer')" class="text-[9px] text-[var(--cc-text-muted)] font-mono" x-text="formatDate(item.date)"></span>
                             <button x-show="can('officer') && editingDateId !== item.id" @click.stop="editingDateId = item.id" type="button" class="text-[9px] text-[var(--cc-text-muted)] font-mono hover:text-rose-400 hover:underline decoration-dashed underline-offset-2" title="Click to move this transaction to a different date" x-text="formatDate(item.date)"></button>
                           </div>
@@ -683,15 +702,45 @@
           </template>
           </div>
         </div>
+      
+        <!-- STATEMENT LIST: newest first, grouped by day -->
+        <div x-show="txView === 'list'" x-ref="listScroll" @scroll.passive="onTimelineScroll()" class="relative flex-1 min-h-0 overflow-y-auto">
+          <p x-show="getFilteredTransactions().length === 0" class="rc-empty">No transactions to show for this range.</p>
+          <template x-for="group in getListGroups()" :key="group.date">
+            <div :data-row-date="group.date">
+              <template x-if="group.todayBefore"><div data-today-marker></div></template>
+              <div class="sticky top-0 z-10 bg-[var(--cc-surface)] flex items-center gap-2 py-2 text-[12px] font-semibold text-[var(--cc-text-muted)]">
+                <span x-text="group.label"></span>
+                <span x-show="isUpcoming(group.date)" class="rc-pill">Scheduled</span>
+              </div>
+              <template x-for="item in group.items" :key="item.id">
+                <div class="rc-row cursor-pointer" @click="openEditTransaction(item)">
+                  <span class="rc-ico" :class="item.type === 'deposit' ? 'in' : 'out'" x-text="item.type === 'deposit' ? '↓' : '↑'"></span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-semibold truncate" x-text="item.source"></p>
+                    <p class="text-[12px] text-[var(--cc-text-muted)] truncate" x-text="[item.category, item.paymentMethod === 'cash' ? 'Cash' : 'Bank', item.budgetId ? getBudgetTitle(item.budgetId) : '', item.notes].filter(Boolean).join(' · ')"></p>
+                  </div>
+                  <span class="text-sm font-bold tabular-nums flex-none" :class="isUpcoming(item.date) ? 'text-[var(--cc-text-muted)]' : (item.type === 'deposit' ? 'rc-pos' : '')" x-text="(item.type === 'deposit' ? '+' : '−') + money(item.amount)"></span>
+                  <button x-show="can('officer')" @click.stop="deleteTransaction(item.id)" class="rc-x" aria-label="Delete transaction">✕</button>
+                </div>
+              </template>
+            </div>
+          </template>
+        </div>
       </div>
 
+    </div>
+
+    <!-- ================= MEMBERS ================= -->
+    <div x-show="view === 'members'" x-cloak class="space-y-4">
+      <h1 class="rc-title">Members</h1>
       <!-- ROSTER PANEL (4 cols) — extra bottom padding on mobile so the last member
            row can scroll clear of the fixed bottom action bar instead of hiding
            behind it (this panel scrolls internally, so `main`'s own pb-20 doesn't
            reach it). -->
-      <div class="lg:col-span-4 bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-xl p-3.5 pb-20 sm:pb-3.5 shadow-lg flex flex-col min-h-[260px] lg:min-h-0 overflow-y-auto">
+      <div class="rc-card p-4 sm:p-5 flex flex-col">
         <div class="flex justify-between items-center mb-1 flex-none gap-2">
-          <h2 class="text-xs font-bold text-[var(--cc-text)] flex items-center gap-2">👥 Roster &amp; Dues</h2>
+          <h2 class="text-xs font-bold text-[var(--cc-text)] flex items-center gap-2">Roster &amp; dues</h2>
           <div class="flex items-center gap-2 flex-none">
             <button x-show="can('officer')" @click="openBulkCharge()" class="text-[10px] font-bold text-emerald-400 hover:underline">＋ Bulk Charge</button>
             <span class="text-[10px] text-[var(--cc-text-muted)] font-mono" x-text="roster.length + ' members'"></span>
@@ -743,18 +792,18 @@
                    login account — editing it here calls the same setMemberRole used
                    under "Club Members (login access)", so there's one true role
                    instead of a second, disconnected copy of it. -->
-              <template x-if="findLinkedClubMemberUid(member.name)">
+              <template x-if="findLinkedClubMemberUid(member)">
                 <div class="mt-1.5 flex items-center gap-2">
                   <span class="text-[9px] text-[var(--cc-text-muted)]">Position:</span>
-                  <select x-show="can('admin')" :value="clubMembers[findLinkedClubMemberUid(member.name)].role" @change="setMemberRole(findLinkedClubMemberUid(member.name), $event.target.value)" @click.stop
+                  <select x-show="can('admin')" :value="clubMembers[findLinkedClubMemberUid(member)].role" @change="setMemberRole(findLinkedClubMemberUid(member), $event.target.value)" @click.stop
                           class="bg-[var(--cc-surface)] border border-[var(--cc-border)] text-[9px] text-[var(--cc-text-muted)] rounded px-1.5 py-0.5 focus:outline-none focus:border-blue-500">
                     <option value="viewer">Viewer</option>
                     <option value="officer">Officer</option>
                     <option value="admin">Admin</option>
                   </select>
                   <span x-show="!can('admin')" class="text-[9px] font-bold px-1.5 py-0.5 rounded border capitalize"
-                        :class="clubMembers[findLinkedClubMemberUid(member.name)].role === 'admin' ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10' : (clubMembers[findLinkedClubMemberUid(member.name)].role === 'officer' ? 'text-blue-400 border-blue-500/30 bg-blue-500/10' : 'text-[var(--cc-text-muted)] border-[var(--cc-border)] bg-[var(--cc-chip)]/50')"
-                        x-text="clubMembers[findLinkedClubMemberUid(member.name)].role"></span>
+                        :class="clubMembers[findLinkedClubMemberUid(member)].role === 'admin' ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10' : (clubMembers[findLinkedClubMemberUid(member)].role === 'officer' ? 'text-blue-400 border-blue-500/30 bg-blue-500/10' : 'text-[var(--cc-text-muted)] border-[var(--cc-border)] bg-[var(--cc-chip)]/50')"
+                        x-text="clubMembers[findLinkedClubMemberUid(member)].role"></span>
                 </div>
               </template>
             </div>
@@ -810,7 +859,89 @@
 
     </div>
 
+    <!-- ================= BUDGETS ================= -->
+    <div x-show="view === 'budgets'" x-cloak class="space-y-4">
+      <h1 class="rc-title">Budgets &amp; events</h1>
+      <div class="rc-card flex flex-col">
+      <div class="flex-1 min-h-0 overflow-y-auto px-5 py-3 space-y-2">
+        <template x-if="sortedBudgets().length === 0">
+          <p class="text-center py-8 text-[11px] italic text-[var(--cc-text-muted)]">No budgets yet. Create one to start planning an event.</p>
+        </template>
+        <template x-for="budget in sortedBudgets()" :key="budget.id">
+          <button @click="openBudgetDetail(budget.id)" class="w-full text-left bg-[color-mix(in_srgb,var(--cc-bg)_70%,transparent)] border border-[var(--cc-border)] hover:border-indigo-500/40 rounded-lg px-3 py-2.5 transition">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-bold text-[var(--cc-text)] truncate" x-text="budget.title"></p>
+              <span class="text-[10px] text-[var(--cc-text-muted)] font-mono flex-none" x-text="formatDate(budget.eventDate)"></span>
+            </div>
+            <div class="flex items-center flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[9px] text-[var(--cc-text-muted)]">
+              <span>Budgeted <span class="font-bold text-[var(--cc-text)]" x-text="'$' + getBudgetProgress(budget).budgeted.toFixed(2)"></span></span>
+              <span>Actual <span class="font-bold text-[var(--cc-text)]" x-text="'$' + getBudgetProgress(budget).actual.toFixed(2)"></span></span>
+              <span>Collected <span class="font-bold text-emerald-400" x-text="'$' + getBudgetProgress(budget).collected.toFixed(2)"></span></span>
+              <span x-show="getBudgetProgress(budget).outstanding > 0">Outstanding <span class="font-bold text-rose-400" x-text="'$' + getBudgetProgress(budget).outstanding.toFixed(2)"></span></span>
+            </div>
+          </button>
+        </template>
+      </div>
+
+      <div x-show="can('officer')" class="px-5 py-4 border-t border-[var(--cc-border)] flex-none">
+        <form @submit.prevent="createBudget()" class="grid grid-cols-2 gap-2">
+          <input type="text" x-model="newBudget.title" placeholder="Event title (e.g. Madison Swim Meet)" class="col-span-2 bg-[var(--cc-bg)] border border-[var(--cc-border)] text-xs text-[var(--cc-text)] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500" required>
+          <input type="date" x-model="newBudget.eventDate" class="bg-[var(--cc-bg)] border border-[var(--cc-border)] text-xs text-[var(--cc-text)] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500" required>
+          <input type="number" step="0.01" min="0" x-model="newBudget.targetAmount" placeholder="Budgeted amount ($, optional)" class="bg-[var(--cc-bg)] border border-[var(--cc-border)] text-xs text-[var(--cc-text)] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
+          <button type="submit" class="col-span-2 bg-[var(--cc-primary)] hover:brightness-110 text-white text-xs font-bold py-1.5 rounded-lg transition">+ New Budget</button>
+        </form>
+      </div>
+          </div>
+    </div>
+
+    <!-- ================= REPORTS ================= -->
+    <div x-show="view === 'reports'" x-cloak class="space-y-4">
+      <div class="flex items-center justify-between"><h1 class="rc-title">Reports</h1><button type="button" @click="exportCsv()" class="rc-btn">Export CSV</button></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <section class="rc-card p-5">
+          <h2 class="rc-h">Spending by category</h2>
+          <p class="text-[12px] text-[var(--cc-text-muted)] mb-3">Cleared withdrawals only.</p>
+      <div class="overflow-y-auto space-y-2.5">
+        <template x-if="getCategoryBreakdown().length === 0">
+          <p class="text-center py-8 text-slate-600 text-xs italic">No cleared withdrawals yet.</p>
+        </template>
+        <template x-for="c in getCategoryBreakdown()" :key="c.cat">
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-semibold px-1.5 py-0.5 rounded border" :class="categoryClass(c.cat)" x-text="c.cat"></span>
+              <span class="text-[var(--cc-text-muted)] font-bold" x-text="'$' + c.amt.toFixed(2) + ' · ' + c.pct.toFixed(0) + '%'"></span>
+            </div>
+            <div class="w-full h-2 bg-[var(--cc-bg)] rounded-full overflow-hidden border border-[var(--cc-border)]">
+              <div class="h-full rounded-full transition-all" :class="categoryBarClass(c.cat)" :style="'width:' + c.pct + '%'"></div>
+            </div>
+          </div>
+        </template>
+      </div>
+            </section>
+        <section class="rc-card p-5">
+          <h2 class="rc-h mb-3">Activity</h2>
+      <div class="overflow-y-auto space-y-2 pr-1 max-h-[480px]">
+        <template x-if="activityLog.length === 0">
+          <p class="text-center py-8 text-slate-600 text-xs italic">No activity recorded yet.</p>
+        </template>
+        <template x-for="entry in activityLog" :key="entry.ts + entry.actor">
+          <div class="flex items-start gap-2 bg-[color-mix(in_srgb,var(--cc-bg)_60%,transparent)] border border-[var(--cc-border)] rounded-lg p-2.5">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-black text-white flex-none mt-0.5" :class="avatarColor(entry.actor)" x-text="initials(entry.actor)"></span>
+            <p class="text-xs text-[var(--cc-text-muted)] leading-snug">
+              <span class="font-bold text-[var(--cc-text)]" x-text="entry.actor"></span>
+              <span x-text="' ' + entry.action"></span>
+              <span x-show="entry.tag" class="inline-block text-[8px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-500/30 ml-1" x-text="'📅 ' + entry.tag"></span>
+              <span class="block text-[10px] text-[var(--cc-text-muted)] mt-0.5" x-text="relativeTime(entry.ts)"></span>
+            </p>
+          </div>
+        </template>
+      </div>
+            </section>
+      </div>
+    </div>
+    </div>
   </main>
+  </div>
 
   <!-- LOG TRANSACTION MODAL -->
   <div x-show="showTxForm && can('officer')" x-cloak class="fixed inset-0 bg-[color-mix(in_srgb,var(--cc-bg)_80%,transparent)] backdrop-blur-sm z-50 flex items-center justify-center p-4" x-transition>
@@ -890,7 +1021,7 @@
         </div>
 
         <form @submit.prevent="saveEditTransaction()" class="flex-1 min-h-0 overflow-y-auto px-5 py-4 flex flex-col">
-          <p x-show="editingTxnIsLinked()" class="text-[10px] text-amber-400 font-semibold mb-3 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1.5">⚠ This transaction is linked to dues, a member charge, or a budget. Changes here won't update that linked record.</p>
+          <p x-show="editingTxnIsLinked()" class="text-[10px] text-amber-400 font-semibold mb-3 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1.5">⚠ This transaction is linked to dues, a member charge, or a budget. Amount and date changes are copied to that record too.</p>
           <fieldset :disabled="!can('officer')" class="contents">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 content-start">
             <div>
@@ -1215,45 +1346,6 @@
     </div>
   </div>
 
-  <!-- BUDGETS LIST MODAL -->
-  <div x-show="showBudgetsList" x-cloak class="fixed inset-0 bg-[color-mix(in_srgb,var(--cc-bg)_80%,transparent)] backdrop-blur-sm z-50 flex items-center justify-center p-4" x-transition>
-    <div class="bg-[var(--cc-surface)] border border-[var(--cc-border)] rounded-xl shadow-2xl w-[90vw] max-w-lg max-h-[85vh] flex flex-col">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-[var(--cc-border)] flex-none">
-        <h3 class="text-sm font-bold text-[var(--cc-text)] flex items-center gap-2">📅 Budgets &amp; Events</h3>
-        <button @click="showBudgetsList = false" class="text-[var(--cc-text-muted)] hover:text-[var(--cc-text)] text-lg leading-none" aria-label="Close">✕</button>
-      </div>
-
-      <div class="flex-1 min-h-0 overflow-y-auto px-5 py-3 space-y-2">
-        <template x-if="sortedBudgets().length === 0">
-          <p class="text-center py-8 text-[11px] italic text-[var(--cc-text-muted)]">No budgets yet. Create one to start planning an event.</p>
-        </template>
-        <template x-for="budget in sortedBudgets()" :key="budget.id">
-          <button @click="openBudgetDetail(budget.id)" class="w-full text-left bg-[color-mix(in_srgb,var(--cc-bg)_70%,transparent)] border border-[var(--cc-border)] hover:border-indigo-500/40 rounded-lg px-3 py-2.5 transition">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-xs font-bold text-[var(--cc-text)] truncate" x-text="budget.title"></p>
-              <span class="text-[10px] text-[var(--cc-text-muted)] font-mono flex-none" x-text="formatDate(budget.eventDate)"></span>
-            </div>
-            <div class="flex items-center flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[9px] text-[var(--cc-text-muted)]">
-              <span>Budgeted <span class="font-bold text-[var(--cc-text)]" x-text="'$' + getBudgetProgress(budget).budgeted.toFixed(2)"></span></span>
-              <span>Actual <span class="font-bold text-[var(--cc-text)]" x-text="'$' + getBudgetProgress(budget).actual.toFixed(2)"></span></span>
-              <span>Collected <span class="font-bold text-emerald-400" x-text="'$' + getBudgetProgress(budget).collected.toFixed(2)"></span></span>
-              <span x-show="getBudgetProgress(budget).outstanding > 0">Outstanding <span class="font-bold text-rose-400" x-text="'$' + getBudgetProgress(budget).outstanding.toFixed(2)"></span></span>
-            </div>
-          </button>
-        </template>
-      </div>
-
-      <div x-show="can('officer')" class="px-5 py-4 border-t border-[var(--cc-border)] flex-none">
-        <form @submit.prevent="createBudget()" class="grid grid-cols-2 gap-2">
-          <input type="text" x-model="newBudget.title" placeholder="Event title (e.g. Madison Swim Meet)" class="col-span-2 bg-[var(--cc-bg)] border border-[var(--cc-border)] text-xs text-[var(--cc-text)] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500" required>
-          <input type="date" x-model="newBudget.eventDate" class="bg-[var(--cc-bg)] border border-[var(--cc-border)] text-xs text-[var(--cc-text)] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500" required>
-          <input type="number" step="0.01" min="0" x-model="newBudget.targetAmount" placeholder="Budgeted amount ($, optional)" class="bg-[var(--cc-bg)] border border-[var(--cc-border)] text-xs text-[var(--cc-text)] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
-          <button type="submit" class="col-span-2 bg-[var(--cc-primary)] hover:brightness-110 text-white text-xs font-bold py-1.5 rounded-lg transition">+ New Budget</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
   <!-- BUDGET DETAIL MODAL -->
   <div x-show="showBudgetDetail" x-cloak class="fixed inset-0 bg-[color-mix(in_srgb,var(--cc-bg)_80%,transparent)] backdrop-blur-sm z-50 flex items-center justify-center p-4" x-transition>
     <template x-if="getActiveBudget()">
@@ -1283,7 +1375,7 @@
             Divide Whole Budget (lump sum across members)
           </button>
           <div x-show="(getActiveBudget().lumpDivisions || []).length > 0" class="space-y-1 border border-indigo-500/20 bg-indigo-500/5 rounded-lg p-2">
-            <p class="text-[9px] font-bold uppercase tracking-wider text-indigo-400">Whole-Budget Division</p>
+            <div class="flex justify-between"><p class="text-[9px] font-bold uppercase tracking-wider text-indigo-400">Whole-Budget Division</p><button type="button" x-show="can('officer')" @click="resetDivision(null)" class="rc-link">Redo split</button></div>
             <template x-for="div in (getActiveBudget().lumpDivisions || [])" :key="div.id">
               <div class="flex items-center justify-between gap-2 text-[10px]">
                 <span class="text-[var(--cc-text-muted)] truncate" x-text="(roster.find(m => m.id === div.memberId)?.name || 'Unknown') + ' · due ' + formatDate(div.dueDate)"></span>
@@ -1327,6 +1419,7 @@
               </div>
 
               <button x-show="can('officer') && (expense.divisions || []).length === 0 && getActiveBudget().mode !== 'lumpsum' && !(divideContext && divideContext.expenseId === expense.id)" @click="openDivideForm(expense.id)" class="mt-2 text-[9px] font-bold text-indigo-400 hover:underline">Divide this expense</button>
+              <button type="button" x-show="can('officer') && expense.divisions.length" @click="resetDivision(expense.id)" class="mt-2 rc-link">Redo split</button>
             </div>
           </template>
         </div>
@@ -1372,83 +1465,27 @@
     </template>
   </div>
 
-  <!-- ACTIVITY LOG MODAL -->
-  <div x-show="showActivityLog" x-cloak class="fixed inset-0 bg-[color-mix(in_srgb,var(--cc-bg)_80%,transparent)] backdrop-blur-sm z-50 flex items-center justify-center p-4" x-transition>
-    <div class="bg-[var(--cc-surface)] border border-[var(--cc-border)] p-5 rounded-xl max-w-md w-full shadow-2xl max-h-[80vh] flex flex-col">
-      <div class="flex items-center justify-between mb-3 flex-none">
-        <h3 class="text-sm font-bold text-[var(--cc-text)] flex items-center gap-2">📜 Activity Log</h3>
-        <button @click="showActivityLog = false" class="text-[var(--cc-text-muted)] hover:text-[var(--cc-text)] text-sm" aria-label="Close">✕</button>
-      </div>
-      <div class="overflow-y-auto space-y-2 pr-1">
-        <template x-if="activityLog.length === 0">
-          <p class="text-center py-8 text-slate-600 text-xs italic">No activity recorded yet.</p>
-        </template>
-        <template x-for="entry in activityLog" :key="entry.ts + entry.actor">
-          <div class="flex items-start gap-2 bg-[color-mix(in_srgb,var(--cc-bg)_60%,transparent)] border border-[var(--cc-border)] rounded-lg p-2.5">
-            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-black text-white flex-none mt-0.5" :class="avatarColor(entry.actor)" x-text="initials(entry.actor)"></span>
-            <p class="text-xs text-[var(--cc-text-muted)] leading-snug">
-              <span class="font-bold text-slate-100" x-text="entry.actor"></span>
-              <span x-text="' ' + entry.action"></span>
-              <span x-show="entry.tag" class="inline-block text-[8px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-500/30 ml-1" x-text="'📅 ' + entry.tag"></span>
-              <span class="block text-[10px] text-[var(--cc-text-muted)] mt-0.5" x-text="relativeTime(entry.ts)"></span>
-            </p>
-          </div>
-        </template>
-      </div>
-    </div>
-  </div>
+  <!-- BOTTOM TAB BAR (phones and tablets) -->
+  <nav x-show="user && activeClubId" x-cloak class="lg:hidden fixed bottom-0 inset-x-0 bg-[var(--cc-surface)] border-t border-[var(--cc-border)] flex items-stretch z-40" style="padding-bottom: env(safe-area-inset-bottom);">
+    <button type="button" @click="go('home')" class="rc-tab" :class="view === 'home' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+    <button type="button" @click="go('members')" class="rc-tab" :class="view === 'members' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4.5a4 4 0 0 1 0 7M18 15c2.5.6 4 2.6 4 6"/></svg><span>Members</span></button>
+    <button type="button" x-show="can('officer')" @click="openTxForm()" class="rc-fab" aria-label="New transaction">+</button>
+    <button type="button" @click="go('budgets')" class="rc-tab" :class="view === 'budgets' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Budgets</span></button>
+    <button type="button" @click="go('reports')" class="rc-tab" :class="view === 'reports' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M12 20V4M20 20v-7"/></svg><span>Reports</span></button>
+  </nav>
 
-  <!-- SPENDING BREAKDOWN MODAL -->
-  <div x-show="showBreakdown" x-cloak class="fixed inset-0 bg-[color-mix(in_srgb,var(--cc-bg)_80%,transparent)] backdrop-blur-sm z-50 flex items-center justify-center p-4" x-transition>
-    <div class="bg-[var(--cc-surface)] border border-[var(--cc-border)] p-5 rounded-xl max-w-md w-full shadow-2xl max-h-[80vh] flex flex-col">
-      <div class="flex items-center justify-between mb-3 flex-none">
-        <h3 class="text-sm font-bold text-[var(--cc-text)] flex items-center gap-2">📊 Spending by Category</h3>
-        <button @click="showBreakdown = false" class="text-[var(--cc-text-muted)] hover:text-[var(--cc-text)] text-sm" aria-label="Close">✕</button>
+  <!-- BANK OR CASH -->
+  <div x-show="payPrompt" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" @click.self="payPrompt = null">
+    <div class="rc-card w-full max-w-xs p-5 text-center">
+      <p class="rc-label" x-text="payPrompt?.title"></p>
+      <p class="text-3xl font-extrabold my-2 tabular-nums" x-text="money(payPrompt?.amount)"></p>
+      <p class="text-[13px] text-[var(--cc-text-muted)] mb-3">How was it paid?</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" @click="confirmPayment('bank')" class="rc-btn">Bank</button>
+        <button type="button" @click="confirmPayment('cash')" class="rc-btn" style="background:#d97706">Cash</button>
       </div>
-      <p class="text-[10px] text-[var(--cc-text-muted)] mb-3 flex-none">Cleared withdrawals only, grouped by category.</p>
-      <div class="overflow-y-auto space-y-2.5">
-        <template x-if="getCategoryBreakdown().length === 0">
-          <p class="text-center py-8 text-slate-600 text-xs italic">No cleared withdrawals yet.</p>
-        </template>
-        <template x-for="c in getCategoryBreakdown()" :key="c.cat">
-          <div>
-            <div class="flex items-center justify-between text-xs mb-1">
-              <span class="font-semibold px-1.5 py-0.5 rounded border" :class="categoryClass(c.cat)" x-text="c.cat"></span>
-              <span class="text-[var(--cc-text-muted)] font-bold" x-text="'$' + c.amt.toFixed(2) + ' · ' + c.pct.toFixed(0) + '%'"></span>
-            </div>
-            <div class="w-full h-2 bg-[var(--cc-bg)] rounded-full overflow-hidden border border-[var(--cc-border)]">
-              <div class="h-full rounded-full transition-all" :class="categoryBarClass(c.cat)" :style="'width:' + c.pct + '%'"></div>
-            </div>
-          </div>
-        </template>
-      </div>
+      <button type="button" @click="payPrompt = null" class="rc-link mt-3">Cancel</button>
     </div>
-  </div>
-
-  <!-- MOBILE BOTTOM ACTION BAR — on narrow screens, the primary actions live in a
-       persistent bar (like a bank app's tab bar) instead of inline in the stat
-       card column, so they're always reachable without scrolling. -->
-  <div x-show="user && activeClubId" x-cloak class="sm:hidden fixed bottom-0 inset-x-0 bg-[var(--cc-surface)] border-t border-[var(--cc-border)] flex items-stretch z-30" style="padding-bottom: env(safe-area-inset-bottom);">
-    <button x-show="can('officer')" @click="openTxForm()" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 active:bg-[var(--cc-chip)] transition">
-      <span class="text-lg leading-none" style="color: var(--cc-primary)">➕</span>
-      <span class="text-[9px] font-semibold text-[var(--cc-text-muted)]">Transaction</span>
-    </button>
-    <button x-show="can('officer')" @click="showMemberForm = !showMemberForm" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 active:bg-[var(--cc-chip)] transition">
-      <span class="text-lg leading-none" style="color: var(--cc-accent)">👤</span>
-      <span class="text-[9px] font-semibold text-[var(--cc-text-muted)]">Member</span>
-    </button>
-    <button @click="openBudgetsList()" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 active:bg-[var(--cc-chip)] transition">
-      <span class="text-lg leading-none">📅</span>
-      <span class="text-[9px] font-semibold text-[var(--cc-text-muted)]">Budgets</span>
-    </button>
-    <button @click="showBreakdown = true" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 active:bg-[var(--cc-chip)] transition">
-      <span class="text-lg leading-none">📊</span>
-      <span class="text-[9px] font-semibold text-[var(--cc-text-muted)]">Breakdown</span>
-    </button>
-    <button @click="exportCsv()" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 active:bg-[var(--cc-chip)] transition">
-      <span class="text-lg leading-none">⬇</span>
-      <span class="text-[9px] font-semibold text-[var(--cc-text-muted)]">Export</span>
-    </button>
   </div>
 
   <!-- TOAST NOTIFICATIONS -->
@@ -1468,7 +1505,7 @@
   <!-- APP STATE & FIREBASE ENGINE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, onValue, set, update, get, push, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, onValue, set, update, get, push, query, limitToLast, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail, EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import Alpine from "https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/module.esm.js";
 
@@ -1490,6 +1527,114 @@
     // Undo callbacks live outside Alpine's reactive graph — storing a raw
     // function inside a reactive array/object breaks its truthiness in Alpine.
     const undoRegistry = new Map();
+
+    function localISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    // Same day next month(s), clamped so Jan 31 gives Feb 28 rather than Mar 3.
+    function addMonths(d, n) {
+      const r = new Date(d.getFullYear(), d.getMonth() + n, 1);
+      r.setDate(Math.min(d.getDate(), new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate()));
+      return r;
+    }
+
+    // ---------- SAVING WITHOUT OVERWRITING EACH OTHER ----------
+    // A save never writes "my copy". It takes what I changed since I last saw the
+    // server (base -> mine) and applies that to whatever is stored now (theirs).
+    // Lists are matched by id, so different records, and different fields of one
+    // record, both survive. Only the very same field resolves to the later save.
+    function normalizeFinance(fd = {}) {
+      // Realtime Database drops empty lists and can return gappy lists as objects.
+      const list = v => Object.values(v || {}).filter(Boolean);
+      return JSON.parse(JSON.stringify({
+        startingBalance: Number(fd.startingBalance) || 0,
+        cashStartingBalance: Number(fd.cashStartingBalance) || 0,
+        duesAmount: Number(fd.duesAmount ?? 50) || 0,
+        transactions: list(fd.transactions),
+        roster: list(fd.roster).map(m => ({ ...m, charges: list(m.charges) })),
+        budgets: list(fd.budgets).map(b => ({ ...b, mode: b.mode || null,
+          expenses: list(b.expenses).map(e => ({ ...e, divisions: list(e.divisions) })),
+          lumpDivisions: list(b.lumpDivisions) }))
+      }));
+    }
+
+    function same(a, b) {
+      if (a === b) return true;
+      if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+      const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+      return [...keys].every(k => same(a[k], b[k]));
+    }
+
+    function merge3(base, mine, theirs) {
+      if (same(mine, base)) return theirs;
+      if (same(theirs, base)) return mine;
+      if (Array.isArray(mine) && Array.isArray(theirs)) {
+        const index = l => new Map((l || []).map(x => [String(x.id), x]));
+        const b = index(base), m = index(mine), t = index(theirs);
+        const out = [];
+        for (const id of new Set([...t.keys(), ...m.keys()])) {
+          if (b.has(id) && (!m.has(id) || !t.has(id))) continue; // someone deleted it
+          if (!m.has(id)) out.push(t.get(id));
+          else if (!t.has(id)) out.push(m.get(id));
+          else out.push(merge3(b.get(id), m.get(id), t.get(id)));
+        }
+        return out;
+      }
+      if (mine && theirs && typeof mine === 'object' && typeof theirs === 'object') {
+        const out = {};
+        for (const k of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
+          const v = merge3(base?.[k], mine[k], theirs[k]);
+          if (v !== undefined) out[k] = v;
+        }
+        return out;
+      }
+      return mine;
+    }
+
+    // Two people doing the same thing at once must not count the money twice.
+    // Where both added a payment or a split for the same thing, theirs (saved first) stays.
+    function mergeFinance(base, mine, theirs) {
+      const out = JSON.parse(JSON.stringify(merge3(base, mine, theirs)));
+      const ids = l => new Set((l || []).map(x => x.id));
+      const added = (now, before) => { const old = ids(before); return (now || []).filter(x => !old.has(x.id)); };
+
+      const theirNew = added(theirs.transactions, [...base.transactions, ...mine.transactions]); // theirs, not an echo of mine
+      const myNew = ids(added(mine.transactions, base.transactions));
+      out.transactions = out.transactions.filter(t => !myNew.has(t.id) || theirNew.some(x => x.id === t.id) || !theirNew.some(x =>
+        (t.duesFor && x.duesFor === t.duesFor) || (t.memberChargeId && x.memberChargeId === t.memberChargeId)));
+
+      const dropCharges = new Set();
+      out.budgets.forEach(budget => {
+        const find = src => src.budgets.find(b => b.id === budget.id) || { expenses: [], lumpDivisions: [] };
+        const b = find(base), m = find(mine), t = find(theirs);
+        const exp = (src, id) => src.expenses.find(e => e.id === id)?.divisions || [];
+        const theirLump = added(t.lumpDivisions, [...b.lumpDivisions, ...m.lumpDivisions]).length > 0;
+        const theirItem = t.expenses.some(e => added(e.divisions, [...exp(b, e.id), ...exp(m, e.id)]).length);
+        const strip = (list, before, mineList) => {
+          const theirs = ids(t.lumpDivisions.concat(t.expenses.flatMap(e => e.divisions)));
+          const bad = ids(added(mineList, before).filter(d => !theirs.has(d.id)));
+          return list.filter(d => bad.has(d.id) ? (dropCharges.add(d.chargeId), false) : true);
+        };
+        if (theirLump || theirItem) budget.lumpDivisions = strip(budget.lumpDivisions, b.lumpDivisions, m.lumpDivisions);
+        budget.expenses.forEach(e => {
+          if (theirLump || added(exp(t, e.id), [...exp(b, e.id), ...exp(m, e.id)]).length) e.divisions = strip(e.divisions, exp(b, e.id), exp(m, e.id));
+        });
+        budget.mode = budget.lumpDivisions.length ? 'lumpsum' : budget.expenses.some(e => e.divisions.length) ? 'itemized' : null;
+      });
+
+      // Charges I just created for a split that lost, or for an expense someone else removed.
+      out.roster.forEach(member => {
+        const mineNew = ids(added(mine.roster.find(x => x.id === member.id)?.charges, base.roster.find(x => x.id === member.id)?.charges));
+        member.charges = member.charges.filter(c => {
+          if (!mineNew.has(c.id) || c.settled) return true;
+          if (dropCharges.has(c.id)) return false;
+          if (!c.budgetId) return true;
+          const budget = out.budgets.find(b => b.id === c.budgetId);
+          return !!budget && (!c.expenseId || budget.expenses.some(e => e.id === c.expenseId));
+        });
+      });
+      return out;
+    }
 
     window.financeApp = function() {
       return {
@@ -1573,7 +1718,7 @@
         draggedItem: null,
         dragHoverKey: null,
 
-        todayStr: new Date().toISOString().split('T')[0],
+        todayStr: localISO(new Date()),
 
         newTx: { source: '', amount: '', type: 'deposit', date: '', notes: '', category: 'Other', paymentMethod: 'bank', repeatMonthly: false, repeatCount: 3 },
         newMember: { name: '', notes: '' },
@@ -1586,7 +1731,7 @@
         dateRangeMode: 'default', // graph: 'default' | '1m' | '3m' | 'all' | 'custom'
         customRangeStart: '',
         customRangeEnd: '',
-        timelineRangeMode: 'default', // timeline: same options, independent state
+        timelineRangeMode: 'all', // timeline: same options, independent state
         timelineCustomRangeStart: '',
         timelineCustomRangeEnd: '',
         chartMeasuredWidth: 900,
@@ -1699,6 +1844,7 @@
         },
 
         resetLocalState() {
+          this._base = null;
           this.clubName = '';
           this.clubContactEmail = '';
           this.clubTheme = {};
@@ -1792,6 +1938,7 @@
 
         // ---------- CLUB ENTER/EXIT ----------
         enterClub(clubId) {
+          this.view = 'home';
           this.activeClubId = clubId;
           this.clubDataLoaded = false;
           this._timelineScrolledOnce = false;
@@ -1801,9 +1948,56 @@
         // Positions the timeline's scroll so "Today" starts at the top of the
         // visible area, rather than the user having to scroll down past two
         // weeks of history to find it.
+// ---------- REFRESHED LAYOUT HELPERS ----------
+        view: 'home',
+        txView: (function() { try { return localStorage.getItem('cc_txView') || 'list'; } catch (e) { return 'list'; } })(),
+
+        closeDialogs() {
+          if (this.payPrompt) { this.payPrompt = null; return; }
+          this.showTxForm = this.showMemberForm = this.showClubSettings = this.showChangeEmail = false;
+          this.showChangePassword = this.showMemberLedger = this.showBulkCharge = this.showAccountMenu = false;
+          this.closeEditTransaction();
+          this.closeBudgetDetail();
+        },
+
+        go(view) {
+          this.view = view;
+          this.$nextTick(() => { const m = document.querySelector('main'); if (m) m.scrollTop = 0; });
+        },
+
+        setTxView(v) {
+          this.txView = v;
+          try { localStorage.setItem('cc_txView', v); } catch (e) {}
+          this.scrollTimelineToToday();
+        },
+
+        historyEl() {
+          return this.txView === 'list' ? this.$refs.listScroll : this.$refs.timelineScroll;
+        },
+
+        money(n) {
+          const v = Number(n) || 0;
+          return (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        },
+
+        getListGroups() {
+          const byDate = {};
+          this.getFilteredTransactions().forEach(t => { (byDate[t.date] = byDate[t.date] || []).push(t); });
+          let marked = false;
+          return Object.keys(byDate).sort().reverse().map(date => {
+            const todayBefore = !marked && !this.isUpcoming(date);
+            if (todayBefore) marked = true;
+            return { date, todayBefore, items: byDate[date], label: date === this.todayStr ? 'Today' : this.formatDate(date) };
+          });
+        },
+
+        openBudgetsList() {
+          this.go('budgets');
+        },
+
         scrollTimelineToToday() {
           this.$nextTick(() => {
-            const container = this.$refs.timelineScroll;
+            const container = this.historyEl();
             if (!container) return;
             const marker = container.querySelector('[data-today-marker]');
             if (marker) container.scrollTop = Math.max(0, marker.offsetTop - 12);
@@ -1827,7 +2021,7 @@
           this._scrollSyncQueued = true;
           requestAnimationFrame(() => {
             this._scrollSyncQueued = false;
-            const container = this.$refs.timelineScroll;
+            const container = this.historyEl();
             if (!container) return;
             const rows = container.querySelectorAll('[data-row-date]');
             const containerRect = container.getBoundingClientRect();
@@ -1840,8 +2034,9 @@
                 endDate = d;
               }
             });
-            this.timelineScrollRangeStart = startDate;
-            this.timelineScrollRangeEnd = endDate;
+            const flip = startDate && endDate && startDate > endDate;
+            this.timelineScrollRangeStart = flip ? endDate : startDate;
+            this.timelineScrollRangeEnd = flip ? startDate : endDate;
           });
         },
 
@@ -1901,7 +2096,7 @@
         // filters), so the exact date being scrubbed to on the graph may not have
         // a matching row in the timeline's own current window.
         scrollTimelineToDate(dateStr) {
-          const container = this.$refs.timelineScroll;
+          const container = this.historyEl();
           if (!container) return;
           const rows = container.querySelectorAll('[data-row-date]');
           if (rows.length === 0) return;
@@ -1948,13 +2143,9 @@
             this.clubName = data.name ?? '';
             this.clubContactEmail = data.contactEmail ?? '';
             this.clubTheme = data.theme ?? {};
-            const fd = data.financeData ?? {};
-            this.startingBalance = fd.startingBalance ?? 0;
-            this.cashStartingBalance = fd.cashStartingBalance ?? 0;
-            this.duesAmount = fd.duesAmount ?? 50;
-            this.transactions = fd.transactions ?? [];
-            this.roster = fd.roster ?? [];
-            this.budgets = fd.budgets ?? [];
+            const remote = normalizeFinance(data.financeData);
+            Object.assign(this, this._base ? mergeFinance(JSON.parse(this._base), this.localFinance(), remote) : remote);
+            this._base = JSON.stringify(remote);
           });
           this._membersUnsub = onValue(ref(db, `clubs/${clubId}/members`), (snap) => {
             this.clubMembers = snap.val() || {};
@@ -1998,16 +2189,19 @@
           return rank[role] >= rank[level];
         },
 
+        _base: null, // the stored data as last seen, as JSON
+
+        localFinance() {
+          const { startingBalance, cashStartingBalance, duesAmount, transactions, roster, budgets } = this;
+          return normalizeFinance({ startingBalance, cashStartingBalance, duesAmount, transactions, roster, budgets });
+        },
+
         syncToFirebase() {
-          if (!this.activeClubId || !this.can('officer')) return;
-          set(ref(db, `clubs/${this.activeClubId}/financeData`), {
-            startingBalance: this.startingBalance,
-            cashStartingBalance: this.cashStartingBalance,
-            duesAmount: this.duesAmount,
-            transactions: this.transactions,
-            roster: this.roster,
-            budgets: this.budgets
-          });
+          if (!this.activeClubId || !this.can('officer') || !this._base) return;
+          const base = JSON.parse(this._base), mine = this.localFinance();
+          runTransaction(ref(db, `clubs/${this.activeClubId}/financeData`),
+            current => mergeFinance(base, mine, current ? normalizeFinance(current) : base))
+            .catch(() => this.toast('Could not save — check your connection or permissions.', 'info'));
         },
 
         // ---------- AUTH ----------
@@ -2167,7 +2361,7 @@
                   cashStartingBalance: 0,
                   duesAmount: 50,
                   transactions: [],
-                  roster: [{ id: this.newId(), name: this.user.name || this.user.email, notes: '', duesPaid: false, charges: [] }],
+                  roster: [{ id: this.newId(), uid: this.user.uid, name: this.user.name || this.user.email, notes: '', duesPaid: false, charges: [] }],
                   budgets: []
                 }
               },
@@ -2241,13 +2435,13 @@
             // matches the same comparison findLinkedClubMemberUid uses to link them.
             const alreadyOnRoster = this.roster.some(m => m.name.trim().toLowerCase() === displayName.trim().toLowerCase());
             if (!alreadyOnRoster) {
-              this.roster.push({ id: this.newId(), name: displayName, notes: '', duesPaid: false, charges: [] });
+              this.roster.push({ id: this.newId(), uid, name: displayName, notes: '', duesPaid: false, charges: [] });
               this.syncToFirebase();
             }
             this.logActivity(`approved ${displayName} as Viewer`);
             this.toast(`${displayName} approved as Viewer`);
           } catch (err) {
-            this.toast('Could not approve that request — try again.', 'info');
+            this.toast(this.can('admin') ? 'Could not approve that request — try again.' : 'Could not approve — ask an Admin to approve this one.', 'info');
           }
         },
 
@@ -2277,8 +2471,9 @@
         // this finds that account's uid so the roster row can show/edit the SAME
         // role stored under "Club Members (login access)" instead of a separate,
         // disconnected field — changing it in either place changes the one real value.
-        findLinkedClubMemberUid(memberName) {
-          const target = (memberName || '').trim().toLowerCase();
+        findLinkedClubMemberUid(member) {
+          if (member.uid && this.clubMembers[member.uid]) return member.uid;
+          const target = (member.name || '').trim().toLowerCase();
           if (!target) return null;
           const match = Object.entries(this.clubMembers).find(([uid, m]) => (m.name || '').trim().toLowerCase() === target);
           return match ? match[0] : null;
@@ -2403,6 +2598,7 @@
           try {
             const updates = { [`clubDirectory/${clubId}`]: null, [`clubs/${clubId}`]: null };
             memberUids.forEach(uid => { updates[`users/${uid}/clubs/${clubId}`] = null; });
+            Object.keys(this.clubJoinRequests).forEach(uid => { updates[`users/${uid}/pendingRequests/${clubId}`] = null; });
             await update(ref(db), updates);
             this.showClubSettings = false;
             this.leaveClub();
@@ -2475,7 +2671,7 @@
           const range = this.getTimelineRange();
           return this.transactions.filter(t => {
             const budgetTitle = t.budgetId ? this.getBudgetTitle(t.budgetId) : '';
-            const matchesSearch = !q || (t.source + ' ' + (t.notes || '') + ' ' + budgetTitle).toLowerCase().includes(q);
+            const matchesSearch = !q || (t.source + ' ' + (t.notes || '') + ' ' + budgetTitle + ' ' + (t.category || '') + ' ' + Number(t.amount).toFixed(2)).toLowerCase().includes(q);
             const matchesCategory = this.categoryFilter === 'All' || (t.category || 'Other') === this.categoryFilter;
             const matchesRange = t.date >= range.start && t.date <= range.end;
             return matchesSearch && matchesCategory && matchesRange;
@@ -2483,9 +2679,16 @@
         },
 
         getShortfallWarning() {
-          const data = this.getCalculatedGraphData();
-          const negative = data.find(d => d.balance < 0);
-          return negative ? { date: negative.date, balance: negative.balance } : null;
+          let balance = this.getCurrentBalance();
+          const upcoming = this.transactions.filter(t => !this.isCashTxn(t) && this.isUpcoming(t.date))
+            .sort((a, b) => a.date.localeCompare(b.date));
+          if (balance < 0) return { date: this.todayStr, balance };
+          for (let i = 0; i < upcoming.length; i++) {
+            balance += upcoming[i].type === 'deposit' ? Number(upcoming[i].amount) : -Number(upcoming[i].amount);
+            const endOfDay = !upcoming[i + 1] || upcoming[i + 1].date !== upcoming[i].date;
+            if (endOfDay && balance < 0) return { date: upcoming[i].date, balance };
+          }
+          return null;
         },
 
         getTimelineRows() {
@@ -2549,8 +2752,10 @@
           if (!this.can('officer') || !this.draggedItem) return;
           const item = this.transactions.find(t => t.id === this.draggedItem.id);
           if (item) {
-            item.type = targetType;
+            // A linked payment keeps its direction; only its date can be dragged.
+            if (!item.memberChargeId && !item.duesFor && !item.expenseId) item.type = targetType;
             item.date = targetDate;
+            this.applyLinks(item);
             this.syncToFirebase();
           }
           this.draggedItem = null;
@@ -2632,7 +2837,7 @@
         // picking "Custom" on one never affects the other.
         resolveRange(mode, customStart, customEnd) {
           const today = new Date(this.todayStr + 'T00:00:00');
-          const fmt = (d) => d.toISOString().split('T')[0];
+          const fmt = localISO;
           const fwd = new Date(today);
           fwd.setDate(fwd.getDate() + this.GRAPH_DAYS_FORWARD);
 
@@ -2647,8 +2852,9 @@
             return { start: fmt(s), end: fmt(f) };
           }
           if (mode === 'all') {
-            const dates = this.transactions.map(t => t.date).sort();
-            return { start: dates.length ? dates[0] : fmt(today), end: fmt(fwd) };
+            const s = new Date(today); s.setDate(s.getDate() - this.GRAPH_DAYS_BACK);
+            const dates = [...this.transactions.map(t => t.date), fmt(s), fmt(fwd)].sort();
+            return { start: dates[0], end: dates[dates.length - 1] };
           }
           if (mode === 'custom' && customStart && customEnd) {
             return customStart <= customEnd
@@ -2670,6 +2876,8 @@
         // Whether the two filters currently resolve to a different window —
         // drives showing the sync buttons.
         rangesDiffer() {
+          // The two defaults differ on purpose (recent graph, full history), so don't nag about that.
+          if (this.dateRangeMode === 'default' && this.timelineRangeMode === 'all') return false;
           const g = this.getGraphRange(), t = this.getTimelineRange();
           return g.start !== t.start || g.end !== t.end;
         },
@@ -2700,7 +2908,7 @@
           const d = new Date(range.start + 'T00:00:00');
           const endDate = new Date(range.end + 'T00:00:00');
           while (d <= endDate) {
-            days.push(d.toISOString().split('T')[0]);
+            days.push(localISO(d));
             d.setDate(d.getDate() + 1);
           }
           return days.length ? days : [this.todayStr];
@@ -2745,7 +2953,7 @@
           });
         },
 
-        CHART_HEIGHT: 176,
+        CHART_HEIGHT: 220,
 
         getChartWidthPx() {
           // Tracks the chart wrapper's actual measured width (kept live by a
@@ -3078,15 +3286,14 @@
           const groupId = occurrences > 1 ? this.newId() : null;
           const startDate = new Date(this.newTx.date + 'T00:00:00');
           for (let i = 0; i < occurrences; i++) {
-            const d = new Date(startDate);
-            d.setMonth(d.getMonth() + i);
+            const d = addMonths(startDate, i);
             this.transactions.push({
               id: this.newId(),
               source: this.newTx.source,
               amount: parseFloat(this.newTx.amount),
               type: this.newTx.type,
               category: this.newTx.category || 'Other',
-              date: d.toISOString().split('T')[0],
+              date: localISO(d),
               notes: this.newTx.notes,
               paymentMethod: this.newTx.paymentMethod || 'bank',
               ...(groupId ? { recurringGroup: groupId } : {})
@@ -3100,29 +3307,52 @@
           this.toast(occurrences > 1 ? `${occurrences} recurring transactions added` : 'Transaction added');
         },
 
-        deleteTransaction(id) {
-          const tx = this.transactions.find(t => t.id === id);
-          if (!tx) return;
-          this.transactions = this.transactions.filter(t => t.id !== id);
-          let affectedMember = null;
-          if (tx.duesFor) {
-            affectedMember = this.roster.find(m => m.id === tx.duesFor);
-            if (affectedMember) affectedMember.duesPaid = false;
-          }
-          let affectedCharge = null;
+        // Push a transaction's amount/date back onto the budget expense or ledger entry it came from.
+        applyLinks(tx) {
           if (tx.memberChargeId) {
             for (const m of this.roster) {
               const c = (m.charges || []).find(c => c.id === tx.memberChargeId);
-              if (c) { affectedCharge = c; break; }
+              if (!c) continue;
+              c.amount = (c.amount < 0 ? -1 : 1) * Number(tx.amount);
+              this.budgets.forEach(b => [...b.lumpDivisions, ...b.expenses.flatMap(e => e.divisions)]
+                .forEach(d => { if (d.chargeId === c.id) d.amount = Number(tx.amount); }));
             }
-            if (affectedCharge) affectedCharge.settled = false;
+          } else if (tx.expenseId) {
+            const e = this.getBudgetById(tx.budgetId)?.expenses.find(e => e.id === tx.expenseId);
+            if (e) { e.amount = Number(tx.amount); e.dueDate = tx.date; e.category = tx.category; }
           }
+        },
+
+        snapshot() {
+          return JSON.stringify(this.localFinance());
+        },
+
+        deleteTransaction(id) {
+          if (!this.can('officer')) return;
+          const tx = this.transactions.find(t => t.id === id);
+          if (!tx) return;
+          const before = this.snapshot();
+          this.transactions = this.transactions.filter(t => t.id !== id);
+          if (tx.duesFor) {
+            const m = this.roster.find(m => m.id === tx.duesFor);
+            if (m) m.duesPaid = this.transactions.some(t => t.duesFor === m.id);
+          }
+          if (tx.memberChargeId) {
+            this.roster.forEach(m => (m.charges || []).forEach(c => { if (c.id === tx.memberChargeId) c.settled = false; }));
+          } else if (tx.expenseId) {
+            const b = this.getBudgetById(tx.budgetId);
+            const e = b && b.expenses.find(e => e.id === tx.expenseId);
+            if (e) {
+              e.divisions.forEach(d => this.resolveDivisionOnDelete(d));
+              b.expenses = b.expenses.filter(x => x.id !== e.id);
+              this.refreshMode(b);
+            }
+          }
+          const after = this.localFinance();
           this.syncToFirebase();
           this.logActivity(`deleted "${tx.source}" (${tx.type === 'deposit' ? '+' : '-'}$${Number(tx.amount).toFixed(2)})`);
           this.toastUndo(`Deleted "${tx.source}"`, () => {
-            this.transactions.push(tx);
-            if (affectedMember) affectedMember.duesPaid = true;
-            if (affectedCharge) affectedCharge.settled = true;
+            Object.assign(this, merge3(after, JSON.parse(before), this.localFinance()));
             this.syncToFirebase();
             this.logActivity(`undid the deletion of "${tx.source}"`);
           });
@@ -3130,6 +3360,7 @@
 
         openEditTransaction(item) {
           this.editingTxn = { id: item.id, source: item.source, amount: Number(item.amount), type: item.type, category: item.category || 'Other', date: item.date, notes: item.notes || '', paymentMethod: item.paymentMethod === 'cash' ? 'cash' : 'bank' };
+          this._editOriginal = JSON.stringify(this.editingTxn);
           this.showEditTxn = true;
         },
 
@@ -3154,13 +3385,19 @@
           if (!tx) return;
           if (!this.editingTxn.source || !this.editingTxn.amount || !this.editingTxn.date) return;
           const oldSource = tx.source;
-          tx.source = this.editingTxn.source;
-          tx.amount = Math.abs(parseFloat(this.editingTxn.amount)) || 0;
-          tx.type = this.editingTxn.type;
-          tx.category = this.editingTxn.category || 'Other';
-          tx.date = this.editingTxn.date;
-          tx.notes = this.editingTxn.notes;
-          tx.paymentMethod = this.editingTxn.paymentMethod === 'cash' ? 'cash' : 'bank';
+          // Only write the fields I actually changed in this dialog.
+          const original = JSON.parse(this._editOriginal);
+          const edited = {
+            source: this.editingTxn.source,
+            amount: Math.abs(parseFloat(this.editingTxn.amount)) || 0,
+            type: this.editingTxn.type,
+            category: this.editingTxn.category || 'Other',
+            date: this.editingTxn.date,
+            notes: this.editingTxn.notes,
+            paymentMethod: this.editingTxn.paymentMethod === 'cash' ? 'cash' : 'bank'
+          };
+          for (const key in edited) if (edited[key] !== original[key]) tx[key] = edited[key];
+          this.applyLinks(tx);
           this.syncToFirebase();
           this.logActivity(`edited the transaction "${oldSource}"`);
           this.toast('Transaction updated', 'info');
@@ -3194,17 +3431,23 @@
         },
 
         removeMember(id) {
+          if (!this.can('admin')) return;
           const m = this.roster.find(m => m.id === id);
-          if (m && !confirm(`Remove ${m.name} from the roster? Their dues transaction (if any) will also be removed.`)) return;
+          if (!m || !confirm(`Remove ${m.name} from the roster? Payments already recorded stay in your transactions.`)) return;
           this.roster = this.roster.filter(m => m.id !== id);
-          this.transactions = this.transactions.filter(t => t.duesFor !== id);
+          this.transactions.forEach(t => { if (t.duesFor === id) delete t.duesFor; });
+          this.budgets.forEach(b => {
+            b.lumpDivisions = b.lumpDivisions.filter(d => d.memberId !== id);
+            b.expenses.forEach(e => { e.divisions = e.divisions.filter(d => d.memberId !== id); });
+            this.refreshMode(b);
+          });
           this.syncToFirebase();
-          this.logActivity(`removed ${m?.name || 'a member'} from the roster`);
-          this.toast(`${m?.name || 'Member'} removed`, 'info');
+          this.logActivity(`removed ${m.name} from the roster`);
+          this.toast(`${m.name} removed`, 'info');
         },
 
         exportCsv() {
-          const rows = [['Date', 'Type', 'Category', 'Source', 'Amount', 'Status', 'Notes']];
+          const rows = [['Date', 'Type', 'Category', 'Source', 'Amount', 'Paid With', 'Status', 'Notes']];
           [...this.transactions]
             .sort((a, b) => new Date(a.date) - new Date(b.date))
             .forEach(t => {
@@ -3214,11 +3457,12 @@
                 t.category || 'Other',
                 t.source,
                 Number(t.amount).toFixed(2),
+                this.isCashTxn(t) ? 'Cash' : 'Bank',
                 this.isUpcoming(t.date) ? 'Scheduled' : 'Cleared',
                 t.notes || ''
               ]);
             });
-          const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const csv = rows.map(r => r.map(v => `"${String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`).join(',')).join('\n');
           const blob = new Blob([csv], { type: 'text/csv' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -3229,9 +3473,27 @@
           this.toast('CSV exported', 'info');
         },
 
-        toggleDues(id) {
+        payPrompt: null, // { kind: 'dues'|'charge', memberId, chargeId, title, amount }
+
+        confirmPayment(method) {
+          const p = this.payPrompt;
+          this.payPrompt = null;
+          if (!p) return;
+          const m = this.roster.find(m => m.id === p.memberId);
+          const done = p.kind === 'dues' ? m?.duesPaid : m?.charges.find(c => c.id === p.chargeId)?.settled;
+          if (!m || done) { this.toast('Someone else already recorded that', 'info'); return; }
+          if (p.kind === 'dues') this.toggleDues(p.memberId, method);
+          else this.toggleChargeSettled(p.chargeId, p.memberId, method);
+        },
+
+        toggleDues(id, method) {
+          if (!this.can('officer')) return;
           const m = this.roster.find(m => m.id === id);
           if (!m) return;
+          if (!m.duesPaid && !method) {
+            this.payPrompt = { kind: 'dues', memberId: id, title: `${m.name} — dues`, amount: Number(this.duesAmount) };
+            return;
+          }
           m.duesPaid = !m.duesPaid;
           if (m.duesPaid) {
             this.transactions.push({
@@ -3242,6 +3504,7 @@
               category: 'Dues',
               date: this.todayStr,
               notes: 'Membership dues',
+              paymentMethod: method,
               duesFor: m.id
             });
           } else {
@@ -3302,11 +3565,15 @@
         // memberId defaults to whichever member's ledger modal is currently open,
         // but can be passed explicitly — needed when settling a division straight
         // from the Budget Detail view, which has no open Member Ledger modal.
-        toggleChargeSettled(chargeId, memberId) {
+        toggleChargeSettled(chargeId, memberId, method) {
           if (!this.can('officer')) return;
           const member = memberId ? this.roster.find(m => m.id === memberId) : this.getLedgerMember();
           const charge = member && (member.charges || []).find(c => c.id === chargeId);
           if (!charge) return;
+          if (!charge.settled && !method) {
+            this.payPrompt = { kind: 'charge', memberId: member.id, chargeId, title: `${charge.label} — ${member.name}`, amount: Math.abs(charge.amount) };
+            return;
+          }
           charge.settled = !charge.settled;
           if (charge.settled) {
             const txn = {
@@ -3317,6 +3584,7 @@
               category: charge.category || 'Other',
               date: this.todayStr,
               notes: charge.notes || '',
+              paymentMethod: method,
               memberChargeId: charge.id
             };
             if (charge.budgetId) txn.budgetId = charge.budgetId;
@@ -3336,6 +3604,11 @@
           const charge = (member.charges || []).find(c => c.id === chargeId);
           if (!charge) return;
           member.charges = (member.charges || []).filter(c => c.id !== chargeId);
+          this.budgets.forEach(b => {
+            b.lumpDivisions = b.lumpDivisions.filter(d => d.chargeId !== chargeId);
+            b.expenses.forEach(e => { e.divisions = e.divisions.filter(d => d.chargeId !== chargeId); });
+            this.refreshMode(b);
+          });
           if (charge.settled) this.transactions = this.transactions.filter(t => t.memberChargeId !== charge.id);
           this.syncToFirebase();
           this.logActivity(`removed "${charge.label}" from ${member.name}'s ledger`);
@@ -3389,9 +3662,6 @@
         },
 
         // ---------- BUDGETS / EVENTS ----------
-        openBudgetsList() {
-          this.showBudgetsList = true;
-        },
 
         sortedBudgets() {
           return this.budgets.slice().sort((a, b) => a.eventDate < b.eventDate ? -1 : 1);
@@ -3479,8 +3749,11 @@
           if (!expense) return;
           if (!confirm(`Remove "${expense.label}" and its ${(expense.divisions || []).length} member entries?`)) return;
           (expense.divisions || []).forEach(div => this.resolveDivisionOnDelete(div));
-          this.transactions = this.transactions.filter(t => t.id !== expense.txnId);
+          const txn = this.transactions.find(t => t.id === expense.txnId);
+          if (txn && this.isUpcoming(txn.date)) this.transactions = this.transactions.filter(t => t.id !== txn.id);
+          else if (txn) { delete txn.budgetId; delete txn.expenseId; }
           budget.expenses = budget.expenses.filter(e => e.id !== expenseId);
+          this.refreshMode(budget);
           this.syncToFirebase();
           this.logActivity(`removed expense "${expense.label}" from ${budget.title}`, budget.title);
           this.toast('Expense removed', 'info');
@@ -3522,9 +3795,26 @@
         recalcDivideAmounts() {
           const ids = Object.keys(this.divideSelected).filter(id => this.divideSelected[id]);
           if (ids.length === 0) return;
-          const target = this.getDivideTargetAmount();
-          const each = Math.round((target / ids.length) * 100) / 100;
-          ids.forEach(id => { this.divideAmounts[id] = each; });
+          const cents = Math.round(this.getDivideTargetAmount() * 100);
+          ids.forEach((id, i) => { this.divideAmounts[id] = (Math.floor(cents / ids.length) + (i < cents % ids.length ? 1 : 0)) / 100; });
+        },
+
+        refreshMode(budget) {
+          if (budget.lumpDivisions.length) budget.mode = 'lumpsum';
+          else budget.mode = budget.expenses.some(e => e.divisions.length) ? 'itemized' : null;
+        },
+
+        resetDivision(expenseId) {
+          const budget = this.getActiveBudget();
+          if (!this.can('officer') || !budget) return;
+          if (!confirm('Undo this split? Unpaid member charges are removed; paid ones stay in the ledger.')) return;
+          const expense = expenseId ? budget.expenses.find(e => e.id === expenseId) : null;
+          const list = expense ? expense.divisions : budget.lumpDivisions;
+          list.forEach(d => this.resolveDivisionOnDelete(d));
+          if (expense) expense.divisions = []; else budget.lumpDivisions = [];
+          this.refreshMode(budget);
+          this.syncToFirebase();
+          this.toast('Split removed', 'info');
         },
 
         getDivideSum() {
