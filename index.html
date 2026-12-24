@@ -520,14 +520,15 @@
         </section>
       </div>
 
-      <!-- RIGHT: GRAPH -->
-      <div class="rc-card p-4 flex flex-col">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+      <!-- LEFT: GRAPH -->
+      <div class="rc-card p-4 flex flex-col min-w-0 lg:sticky lg:top-0">
         <div class="flex justify-between items-center mb-1 flex-wrap gap-y-1.5">
           <h2 class="text-xs font-bold text-[var(--cc-text)] flex items-center gap-2">Balance over time <span class="font-normal text-[var(--cc-text-muted)]">· bank</span></h2>
           <div class="flex items-center flex-wrap gap-3 text-[10px] max-w-full">
-            <span class="flex items-center gap-1 text-emerald-400"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span> Cleared</span>
-            <span class="flex items-center gap-1 text-[var(--cc-text-muted)]"><span class="w-2.5 h-0.5 border-b border-dashed border-slate-400 inline-block"></span> Scheduled</span>
-            <span class="flex items-center gap-1 text-cyan-400"><span class="w-2.5 h-0.5 border-b border-dashed border-cyan-400 inline-block"></span> Today</span>
+            <span class="hidden sm:flex items-center gap-1 text-emerald-400"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span> Cleared</span>
+            <span class="hidden sm:flex items-center gap-1 text-[var(--cc-text-muted)]"><span class="w-2.5 h-0.5 border-b border-dashed border-slate-400 inline-block"></span> Scheduled</span>
+            <span class="hidden sm:flex items-center gap-1 text-cyan-400"><span class="w-2.5 h-0.5 border-b border-dashed border-cyan-400 inline-block"></span> Today</span>
             <select x-model="dateRangeMode" title="Date range for this graph only" class="bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[10px] text-[var(--cc-text-muted)] rounded-lg px-1.5 py-0.5 focus:outline-none focus:border-emerald-500">
               <option value="default">2wk Prior · 1wk Fwd</option>
               <option value="1m">1 Month</option>
@@ -557,13 +558,13 @@
                  shown on the graph. Sits below the hover dots (DOM order) so
                  hovering a dot still shows its tooltip; the gaps between dots
                  are this overlay's to catch. -->
-            <div class="absolute inset-0" :class="graphScrubbing ? 'cursor-grabbing' : 'cursor-grab'"
+            <div class="absolute inset-0 touch-none" :class="graphScrubbing ? 'cursor-grabbing' : 'cursor-grab'"
                  title="Drag to scrub the timeline"
                  @mousedown.prevent="startGraphScrub($event)"
                  @mousemove.window="dragGraphScrub($event)"
                  @mouseup.window="endGraphScrub()"
                  @touchstart.prevent="startGraphScrub($event.touches[0])"
-                 @touchmove.window="dragGraphScrub($event.touches[0]); $event.preventDefault()"
+                 @touchmove.window="if (graphScrubbing) dragGraphScrub($event.touches[0])"
                  @touchend.window="endGraphScrub()"
                  @touchcancel.window="endGraphScrub()"
                  @wheel.prevent="scrubByWheel($event)"></div>
@@ -571,9 +572,12 @@
             <!-- interactive hover dots, positioned in real px so they land exactly on the line -->
             <template x-for="(pt, idx) in getGraphPoints()" :key="idx">
               <div
-                class="absolute rounded-full cursor-pointer transition-all border-2 border-[var(--cc-bg)]"
+                class="absolute touch-none rounded-full cursor-pointer transition-all border-2 border-[var(--cc-bg)]"
                 :class="pt.data.status === 'upcoming' ? 'bg-slate-400' : ''"
-                :style="'left:' + pt.x + 'px; top:' + pt.y + 'px; width:' + (hoveredPoint && hoveredPoint.index === idx ? 13 : 8) + 'px; height:' + (hoveredPoint && hoveredPoint.index === idx ? 13 : 8) + 'px; transform: translate(-50%,-50%);' + (pt.data.status !== 'upcoming' ? 'background-color:' + (pt.data.balance < 0 ? '#f87171' : '#34d399') + ';' : '')"
+                :style="'left:' + pt.x + 'px; top:' + pt.y + 'px; width:' + (hoveredPoint && hoveredPoint.index === idx ? 13 : dotSize()) + 'px; height:' + (hoveredPoint && hoveredPoint.index === idx ? 13 : dotSize()) + 'px; border-width:' + (dotSize() < 6 ? 0 : 2) + 'px; transform: translate(-50%,-50%);' + (pt.data.status !== 'upcoming' ? 'background-color:' + (pt.data.balance < 0 ? '#f87171' : '#34d399') + ';' : '')"
+                @mousedown.prevent="startGraphScrub($event)"
+                @touchstart.prevent="startGraphScrub($event.touches[0]); hoveredPoint = { index: idx, ...pt.data }"
+                @touchend="hoveredPoint = null"
                 @mouseenter="hoveredPoint = { index: idx, ...pt.data }"
                 @mouseleave="hoveredPoint = null"
               ></div>
@@ -585,7 +589,7 @@
                the guaranteed fallback alongside directly dragging the graph
                itself (mouse/touch) or the wheel. -->
           <input type="range" min="0" :max="Math.max(0, getGraphWindowDays().length - 1)"
-                 :value="Math.max(0, getGraphWindowDays().indexOf(timelineScrollRangeStart))"
+                 :value="Math.max(0, getGraphWindowDays().indexOf(historyTopDate()))"
                  @input="scrollTimelineToDate(getGraphWindowDays()[$event.target.value])"
                  class="w-full mt-1.5 accent-[var(--cc-primary)] h-1.5 cursor-pointer">
 
@@ -598,7 +602,7 @@
       </div>
     
       <!-- VERTICAL T-TIMELINE (8 cols) -->
-      <div class="rc-card p-4 flex flex-col h-[640px]">
+      <div class="rc-card p-4 flex flex-col min-w-0 h-[430px] sm:h-[520px] lg:h-[640px]">
         <div class="flex justify-between items-start mb-2 flex-none gap-2 flex-wrap">
           <div class="flex items-center gap-3">
             <h2 class="rc-h">Transactions</h2>
@@ -630,8 +634,8 @@
         </div>
 
         <div class="flex items-center gap-2 mb-2 flex-none">
-          <input type="text" x-model="searchQuery" placeholder="Search transactions…" class="flex-1 bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[11px] text-[var(--cc-text)] rounded-lg px-2.5 py-1 focus:outline-none focus:border-emerald-500">
-          <select x-model="categoryFilter" class="bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[11px] text-[var(--cc-text-muted)] rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500">
+          <input type="text" x-model="searchQuery" placeholder="Search transactions…" class="flex-1 min-w-0 bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[11px] text-[var(--cc-text)] rounded-lg px-2.5 py-1 focus:outline-none focus:border-emerald-500">
+          <select x-model="categoryFilter" class="w-32 flex-none bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[11px] text-[var(--cc-text-muted)] rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500">
             <option value="All">All Categories</option>
             <option value="Dues">Dues</option>
             <option value="Fundraising">Fundraising</option>
@@ -696,8 +700,8 @@
                            class="draggable-item bg-[var(--cc-surface)] border p-2 rounded-lg flex items-center justify-between gap-2 shadow-md w-full sm:max-w-[280px] hover:shadow-xl hover:brightness-110 transition cursor-pointer"
                            :class="isUpcoming(item.date) ? 'border-[var(--cc-border)] bg-[color-mix(in_srgb,var(--cc-surface)_40%,transparent)] text-[var(--cc-text-muted)]' : 'border-emerald-900/60 text-emerald-300'">
                         <div class="min-w-0">
-                          <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-bold text-[var(--cc-text)] truncate" x-text="item.source"></span>
+                          <div class="flex items-center flex-wrap gap-x-1.5 gap-y-1">
+                            <span class="text-xs font-bold text-[var(--cc-text)] line-clamp-2 break-words w-full order-first" x-text="item.source" :title="item.source"></span>
                             <span x-show="!item.duesFor && item.category && item.category !== 'Other'" class="text-[8px] px-1.5 py-0.5 rounded border flex-none" :class="categoryClass(item.category)" x-text="item.category"></span>
                             <span x-show="item.budgetId" class="text-[8px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-500/30 flex-none" x-text="'📅 ' + getBudgetTitle(item.budgetId)"></span>
                             <span x-show="item.duesFor" class="text-[8px] bg-purple-500/10 text-purple-400 px-1.5 py-0.5 rounded border border-purple-500/30 flex-none">Dues</span>
@@ -738,13 +742,13 @@
                           <span class="text-xs font-bold font-mono" :class="isUpcoming(item.date) ? 'text-[var(--cc-text-muted)]' : 'text-rose-400'" x-text="'-$' + Number(item.amount).toFixed(2)"></span>
                         </div>
                         <div class="min-w-0 text-right">
-                          <div class="flex items-center gap-1.5 justify-end">
+                          <div class="flex items-center flex-wrap gap-x-1.5 gap-y-1 justify-end">
                             <span x-show="isUpcoming(item.date)" class="text-[8px] bg-[var(--cc-chip)] text-[var(--cc-text-muted)] px-1.5 py-0.5 rounded border border-[var(--cc-border)] flex-none">Scheduled</span>
                             <span x-show="item.recurringGroup" class="text-[8px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-500/30 flex-none">↻ Recurring</span>
                             <span x-show="item.paymentMethod === 'cash'" class="text-[8px] bg-amber-500/10 text-amber-400 px-1.5 py-0.5 rounded border border-amber-500/30 flex-none">💵 Cash</span>
                             <span x-show="item.category && item.category !== 'Other'" class="text-[8px] px-1.5 py-0.5 rounded border flex-none" :class="categoryClass(item.category)" x-text="item.category"></span>
                             <span x-show="item.budgetId" class="text-[8px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-500/30 flex-none" x-text="'📅 ' + getBudgetTitle(item.budgetId)"></span>
-                            <span class="text-xs font-bold text-[var(--cc-text)] truncate" x-text="item.source"></span>
+                            <span class="text-xs font-bold text-[var(--cc-text)] line-clamp-2 break-words w-full order-first" x-text="item.source" :title="item.source"></span>
                           </div>
                           <div class="flex items-center gap-1.5 justify-end">
                             <p class="text-[9px] text-[var(--cc-text-muted)] truncate" x-show="item.notes" x-text="item.notes"></p>
@@ -788,6 +792,7 @@
             </div>
           </template>
         </div>
+      </div>
       </div>
 
     </div>
@@ -1904,7 +1909,7 @@
         // Date-range filters — the graph and the timeline each have their own,
         // independent of each other. A "sync" control lets you copy one onto the
         // other when they differ, instead of forcing them to always match.
-        dateRangeMode: 'default', // graph: 'default' | '1m' | '3m' | 'all' | 'custom'
+        dateRangeMode: 'all', // graph: 'default' | '1m' | '3m' | 'all' | 'custom'
         customRangeStart: '',
         customRangeEnd: '',
         timelineRangeMode: 'all', // timeline: same options, independent state
@@ -1986,6 +1991,8 @@
           // Re-anchor the timeline to "Today" whenever ITS OWN date range changes
           // (the graph's range is independent and doesn't affect the timeline).
           this.$watch('timelineRangeMode', () => this.scrollTimelineToToday());
+          ['searchQuery', 'categoryFilter', 'view', 'transactions'].forEach(key =>
+            this.$watch(key, () => this.$nextTick(() => this.onTimelineScroll())));
           this.$watch('timelineMode', (val) => {
             try { localStorage.setItem('cc_timelineMode', val); } catch (e) {}
             this.scrollTimelineToToday();
@@ -2020,6 +2027,13 @@
         },
 
         resetLocalState() {
+          // close every window that belongs to the club being left
+          this.showMemberLedger = this.showBulkCharge = this.showBudgetsList = this.showBudgetDetail = false;
+          this.showTxForm = this.showEditTxn = this.showMemberForm = this.showBreakdown = false;
+          this.showClubSettings = this.showActivityLog = this.showAccountMenu = this.editingStarting = false;
+          this.showChangeEmail = this.showChangePassword = false;
+          this.ledgerMemberId = this.activeBudgetId = this.divideContext = this.editingTxn = this.payPrompt = null;
+          this.searchQuery = ''; this.categoryFilter = 'All';
           this._base = null;
           this.wdImport = null;
           this.clubName = '';
@@ -2208,6 +2222,15 @@
           return this.txView === 'list' ? this.$refs.listScroll : this.$refs.timelineScroll;
         },
 
+        dotSize() {
+          return this.getGraphPoints().length > 30 ? 4 : 8;
+        },
+
+        // The list runs newest-first, the timeline oldest-first.
+        historyTopDate() {
+          return this.txView === 'list' ? this.timelineScrollRangeEnd : this.timelineScrollRangeStart;
+        },
+
         money(n) {
           const v = Number(n) || 0;
           return (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -2316,7 +2339,7 @@
         scrubByWheel(evt) {
           const days = this.getGraphWindowDays();
           if (days.length === 0) return;
-          const currentDate = this.timelineScrollRangeStart || this.todayStr;
+          const currentDate = this.historyTopDate() || this.todayStr;
           const idx = days.indexOf(currentDate);
           const step = Math.max(1, Math.round(days.length / 30));
           const direction = (evt.deltaY || evt.deltaX) > 0 ? 1 : -1;
@@ -3109,8 +3132,6 @@
         // Whether the two filters currently resolve to a different window —
         // drives showing the sync buttons.
         rangesDiffer() {
-          // The two defaults differ on purpose (recent graph, full history), so don't nag about that.
-          if (this.dateRangeMode === 'default' && this.timelineRangeMode === 'all') return false;
           const g = this.getGraphRange(), t = this.getTimelineRange();
           return g.start !== t.start || g.end !== t.end;
         },
@@ -3186,7 +3207,7 @@
           });
         },
 
-        CHART_HEIGHT: 220,
+        CHART_HEIGHT: window.innerWidth < 640 ? 140 : 220,
 
         getChartWidthPx() {
           // Tracks the chart wrapper's actual measured width (kept live by a
@@ -3466,8 +3487,12 @@
           // from the other (e.g. falling back to the axis edge) previously made the
           // band randomly balloon to cover the whole graph whenever only one edge
           // was known, so it's skipped entirely rather than drawn with a guess.
-          const scrollStartX = this.getDateXPosition(this.timelineScrollRangeStart);
-          const scrollEndX = this.getDateXPosition(this.timelineScrollRangeEnd);
+          const days = this.getGraphWindowDays();
+          const from = this.timelineScrollRangeStart, to = this.timelineScrollRangeEnd;
+          const overlaps = from && to && days.length && to >= days[0] && from <= days[days.length - 1];
+          const clip = d => d < days[0] ? days[0] : (d > days[days.length - 1] ? days[days.length - 1] : d);
+          const scrollStartX = overlaps ? this.getDateXPosition(clip(from)) : null;
+          const scrollEndX = overlaps ? this.getDateXPosition(clip(to)) : null;
           if (scrollStartX !== null && scrollEndX !== null) {
             const bandLeft = Math.min(scrollStartX, scrollEndX);
             const bandRight = Math.max(scrollStartX, scrollEndX);
@@ -3508,9 +3533,11 @@
           for (let i = 1; i < coords.length; i++) {
             const a = coords[i - 1], b = coords[i];
             const color = b.status === 'upcoming' ? (isLight ? '#94a3b8' : '#475569') : (b.balance < 0 ? '#f87171' : '#34d399');
-            segments.push({ d: `M ${a.x} ${a.y} L ${b.x} ${b.y} L ${b.x} ${zeroY} L ${a.x} ${zeroY} Z`, color });
+            const run = segments[segments.length - 1];
+            if (run && run.color === color) { run.top += ` L ${b.x} ${b.y}`; run.endX = b.x; }
+            else segments.push({ color, startX: a.x, endX: b.x, top: `M ${a.x} ${a.y} L ${b.x} ${b.y}` });
           }
-          return segments;
+          return segments.map(r => ({ color: r.color, d: `${r.top} L ${r.endX} ${zeroY} L ${r.startX} ${zeroY} Z` }));
         },
 
         addTransaction() {
