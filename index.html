@@ -896,7 +896,14 @@
 
     <!-- ================= REPORTS ================= -->
     <div x-show="view === 'reports'" x-cloak class="space-y-4">
-      <div class="flex items-center justify-between"><h1 class="rc-title">Reports</h1><button type="button" @click="exportCsv()" class="rc-btn">Export CSV</button></div>
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h1 class="rc-title">Reports</h1>
+        <div class="flex gap-2">
+          <button type="button" x-show="can('officer')" @click="$refs.wdFile.click()" class="rc-btn">Import Workday</button>
+          <input type="file" x-ref="wdFile" accept=".xlsx,.xls" class="hidden" @change="readWorkdayFile($event)">
+          <button type="button" @click="exportCsv()" class="rc-btn">Export CSV</button>
+        </div>
+      </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         <section class="rc-card p-5">
           <h2 class="rc-h">Spending by category</h2>
@@ -1474,6 +1481,34 @@
     <button type="button" @click="go('reports')" class="rc-tab" :class="view === 'reports' && 'on'"><svg viewBox="0 0 24 24" class="w-5 h-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M12 20V4M20 20v-7"/></svg><span>Reports</span></button>
   </nav>
 
+  <!-- WORKDAY IMPORT PREVIEW -->
+  <div x-show="wdImport" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" @click.self="wdImport = null">
+    <div class="rc-card w-full max-w-lg p-5 flex flex-col max-h-[85vh]">
+      <p class="rc-label">Import from Workday</p>
+      <p class="text-[13px] text-[var(--cc-text-muted)] mt-1">Check what to add. Lines that look already entered, and marketplace payouts (usually logged per member), start unchecked.</p>
+      <label class="flex items-center gap-2 text-[13px] my-3">Ignore lines before
+        <input type="date" :value="wdImport?.from" @change="wdImport.from = $event.target.value" class="bg-[var(--cc-bg)] border border-[var(--cc-border)] rounded-lg px-2 py-1">
+      </label>
+      <div class="flex-1 min-h-0 overflow-y-auto divide-y divide-[var(--cc-border)]">
+        <template x-for="r in wdRows()" :key="r.ref">
+          <label class="flex items-start gap-3 py-2" :class="r.status === 'imported' && 'opacity-50'">
+            <input type="checkbox" x-model="r.pick" :disabled="r.status === 'imported'" class="mt-1">
+            <span class="flex-1 min-w-0">
+              <span class="block text-[13px] font-semibold truncate" x-text="r.source" :title="r.notes || r.source"></span>
+              <span class="block text-[11px] text-[var(--cc-text-muted)]" x-text="formatDate(r.date) + ' · ' + r.category + ({ imported: ' · already imported', logged: ' · looks logged as &quot;' + r.matchedTo + '&quot;', marketplace: ' · marketplace payout', new: '' })[r.status]"></span>
+            </span>
+            <span class="text-[13px] font-bold tabular-nums" :class="r.type === 'deposit' ? 'text-emerald-500' : 'text-rose-500'" x-text="(r.type === 'deposit' ? '+' : '−') + money(r.amount)"></span>
+          </label>
+        </template>
+      </div>
+      <p class="text-[13px] mt-3" x-text="wdPicked().length + ' selected · net ' + (wdNet() < 0 ? '−' : '+') + money(Math.abs(wdNet()))"></p>
+      <div class="flex gap-2 mt-2">
+        <button type="button" @click="confirmWorkdayImport()" :disabled="!wdPicked().length" class="rc-btn flex-1 disabled:opacity-50">Import selected</button>
+        <button type="button" @click="wdImport = null" class="rc-link">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <!-- BANK OR CASH -->
   <div x-show="payPrompt" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" @click.self="payPrompt = null">
     <div class="rc-card w-full max-w-xs p-5 text-center">
@@ -1536,6 +1571,86 @@
       const r = new Date(d.getFullYear(), d.getMonth() + n, 1);
       r.setDate(Math.min(d.getDate(), new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate()));
       return r;
+    }
+
+    // ---------- WORKDAY IMPORT ----------
+    // Reads the "ISU Transaction Detail" Excel export. Columns are found by
+    // header name, so extra title rows or reordered columns don't matter.
+    const toCents = n => Math.round((Number(String(n ?? '').replace(/[$,\s]/g, '')) || 0) * 100);
+    const dayGap = (a, b) => Math.abs(new Date(a + 'T00:00:00') - new Date(b + 'T00:00:00')) / 864e5;
+
+    function workdayDate(v) {
+      if (typeof v === 'number') return new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10);
+      let m = String(v ?? '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (m) return `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+      m = String(v ?? '').trim().match(/^\d{4}-\d{2}-\d{2}/);
+      return m ? m[0] : '';
+    }
+
+    function parseWorkdayRows(rows) {
+      const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+      const head = rows.findIndex(r => r.some(c => clean(c) === 'Accounting Date') && r.some(c => clean(c) === 'Ledger Debit Amount'));
+      if (head < 0) throw new Error('This is not a Workday Transaction Detail export.');
+      const names = rows[head].map(clean);
+      const out = [], seen = {};
+      for (const row of rows.slice(head + 1)) {
+        const get = name => row[names.indexOf(name)];
+        const date = workdayDate(get('Accounting Date'));
+        const cents = toCents(get('Ledger Credit Amount')) - toCents(get('Ledger Debit Amount'));
+        if (!date || !cents) continue;
+        const memo = clean(get('Line Memo')) || clean(get('Journal Memo')) || clean(get('Charge Description'))
+          || clean(get('Spend Category')) || clean(get('Ledger Account'));
+        const about = `${memo} ${clean(get('Spend Category'))} ${clean(get('Ledger Account'))} ${clean(get('External Reference ID'))}`;
+        let ref = clean(get('Note Key')) || `${clean(get('Journal Number'))}-${clean(get('Line Number'))}` ;
+        if (ref === '-') ref = `${date}:${cents}:${memo}`;
+        ref = ref.replace(/[^\w-]/g, '_');
+        seen[ref] = (seen[ref] || 0) + 1;
+        if (seen[ref] > 1) ref += '_' + seen[ref];
+        const category = /gas|petroleum|travel|mileage|lodging/i.test(about) ? 'Travel'
+          : /hospitality|social|pizza|pasta|rental|meet/i.test(about) ? 'Events'
+          : /uniform|apparel|shirt|suit|equipment/i.test(about) ? 'Equipment'
+          : /fundrais/i.test(about) ? 'Fundraising' : 'Other';
+        out.push({
+          ref, date, amount: Math.abs(cents) / 100, type: cents > 0 ? 'deposit' : 'expense',
+          source: memo.length > 80 ? memo.slice(0, 77) + '...' : memo, notes: memo.length > 80 ? memo : '', category,
+          marketplace: /online marketplace/i.test(memo)
+        });
+      }
+      return out.sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    // Marks each Workday line that already seems to be in the books. One entry
+    // here can cover several Workday lines (four gas receipts logged as one).
+    function matchWorkday(items, transactions) {
+      const out = items.map(i => ({ ...i, status: transactions.some(t => t.workdayRef === i.ref) ? 'imported' : (i.marketplace ? 'marketplace' : 'new') }));
+      const used = new Set(transactions.filter(t => t.workdayRef).map(t => t.id));
+      const books = transactions.filter(t => (t.paymentMethod || 'bank') === 'bank');
+      const take = (tx, lines) => { used.add(tx.id); lines.forEach(l => { l.status = 'logged'; l.matchedTo = tx.source; }); };
+      const near = (t, i, days) => t.type === i.type && dayGap(t.date, i.date) <= days;
+
+      // Exact amounts first, closest date winning.
+      const pairs = [];
+      out.filter(i => i.status === 'new').forEach(i => books.forEach(t => {
+        if (!used.has(t.id) && near(t, i, 14) && toCents(t.amount) === toCents(i.amount)) pairs.push([dayGap(t.date, i.date), i, t]);
+      }));
+      pairs.sort((a, b) => a[0] - b[0]).forEach(([, i, t]) => { if (i.status === 'new' && !used.has(t.id)) take(t, [i]); });
+
+      // Then one entry that equals the sum of several lines of the same kind.
+      books.filter(t => !used.has(t.id)).forEach(t => {
+        const pool = out.filter(i => i.status === 'new' && i.category === t.category && near(t, i, 10)).slice(0, 14);
+        const find = (from, left, picked) => {
+          if (left === 0) return picked.length > 1 ? picked : null;
+          for (let k = from; k < pool.length; k++) {
+            if (toCents(pool[k].amount) > left) continue;
+            const hit = find(k + 1, left - toCents(pool[k].amount), [...picked, pool[k]]);
+            if (hit) return hit;
+          }
+          return null;
+        };
+        const lines = find(0, toCents(t.amount), []);
+        if (lines) take(t, lines);
+      });
+      return out;
     }
 
     // ---------- SAVING WITHOUT OVERWRITING EACH OTHER ----------
@@ -1845,6 +1960,7 @@
 
         resetLocalState() {
           this._base = null;
+          this.wdImport = null;
           this.clubName = '';
           this.clubContactEmail = '';
           this.clubTheme = {};
@@ -1952,8 +2068,64 @@
         view: 'home',
         txView: (function() { try { return localStorage.getItem('cc_txView') || 'list'; } catch (e) { return 'list'; } })(),
 
+        // { rows: [...], from: 'YYYY-MM-DD' } while the Workday preview is open.
+        wdImport: null,
+
+        async readWorkdayFile(event) {
+          const input = event.target, file = input.files[0];
+          input.value = '';
+          if (!file || !this.can('officer')) return;
+          try {
+            if (!window.XLSX) await new Promise((resolve, reject) => {
+              const s = document.createElement('script');
+              s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+              s.onload = resolve;
+              s.onerror = () => { s.remove(); reject(new Error('Could not load the Excel reader. Check your connection.')); };
+              document.head.appendChild(s);
+            });
+            const book = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
+            const rows = window.XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { header: 1, raw: true, defval: '' });
+            const items = matchWorkday(parseWorkdayRows(rows), this.transactions);
+            if (!items.length) throw new Error('No transactions found in that file.');
+            // Anything older than the first entry is already in the starting balance.
+            const first = this.transactions.filter(t => (t.paymentMethod || 'bank') === 'bank').map(t => t.date).sort()[0] || '';
+            this.wdImport = { from: first, rows: items.map(i => ({ ...i, pick: i.status === 'new' })) };
+          } catch (e) {
+            this.toast(e.message || 'Could not read that file.', 'info');
+          }
+        },
+
+        wdRows() {
+          return this.wdImport ? this.wdImport.rows.filter(r => !this.wdImport.from || r.date >= this.wdImport.from) : [];
+        },
+
+        wdPicked() {
+          return this.wdRows().filter(r => r.pick && r.status !== 'imported');
+        },
+
+        wdNet() {
+          return this.wdPicked().reduce((sum, r) => sum + (r.type === 'deposit' ? 1 : -1) * toCents(r.amount), 0) / 100;
+        },
+
+        confirmWorkdayImport() {
+          if (!this.can('officer')) return;
+          // Re-check: another officer may have imported while the preview was open.
+          const have = new Set(this.transactions.map(t => t.workdayRef).filter(Boolean));
+          const rows = this.wdPicked().filter(r => !have.has(r.ref));
+          this.wdImport = null;
+          if (!rows.length) return;
+          rows.forEach(r => this.transactions.push({
+            id: 'wd-' + r.ref, workdayRef: r.ref, source: r.source, amount: r.amount, type: r.type,
+            category: r.category, date: r.date, notes: r.notes, paymentMethod: 'bank'
+          }));
+          this.syncToFirebase();
+          this.logActivity(`imported ${rows.length} transaction(s) from Workday`);
+          this.toast(`${rows.length} transaction(s) imported`);
+        },
+
         closeDialogs() {
           if (this.payPrompt) { this.payPrompt = null; return; }
+          this.wdImport = null;
           this.showTxForm = this.showMemberForm = this.showClubSettings = this.showChangeEmail = false;
           this.showChangePassword = this.showMemberLedger = this.showBulkCharge = this.showAccountMenu = false;
           this.closeEditTransaction();
