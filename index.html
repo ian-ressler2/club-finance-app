@@ -94,6 +94,16 @@
     .rc-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; font-size: 11px; font-weight: 600; color: var(--cc-text-muted); }
     .rc-tab.on { color: var(--cc-primary); }
     .rc-fab { align-self: center; flex: none; width: 52px; height: 52px; margin: -18px 6px 0; border-radius: 999px; background: var(--cc-primary); color: #fff; font-size: 28px; line-height: 1; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+    .rc-field { display: block; width: 100%; background: var(--cc-bg); border: 1px solid var(--cc-border); border-radius: 12px; padding: 11px 14px; font-size: 14px; color: var(--cc-text); }
+    .rc-field:focus { outline: 2px solid var(--cc-primary); outline-offset: -1px; border-color: transparent; }
+    .rc-seg-full { display: flex; } .rc-seg-full button { flex: 1; padding: 7px 12px; }
+    .rc-btn-quiet { background: var(--cc-chip); color: var(--cc-text); } .rc-btn-sm { font-size: 12.5px; padding: 6px 12px; }
+    .rc-backdrop { background: radial-gradient(70rem 32rem at 50% -8rem, color-mix(in srgb, var(--cc-primary) 16%, transparent), transparent 70%); }
+    .rc-club { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px; border: 1px solid var(--cc-border); border-radius: 14px; transition: border-color .15s, transform .15s; }
+    .rc-club:hover { border-color: var(--cc-primary); transform: translateY(-1px); }
+    .rc-tile { width: 46px; height: 46px; flex: none; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 800; }
+    .rc-swatch { width: 34px; height: 34px; border-radius: 999px; border: 2px solid transparent; }
+    .rc-swatch.on { border-color: var(--cc-text); box-shadow: 0 0 0 2px var(--cc-surface) inset; }
     /* dialogs: size to content; slide up as sheets on phones */
     .fixed.inset-0.z-50 > div, .fixed.inset-0.z-50 > template + div { border-radius: 20px; }
     .fixed.inset-0.z-50 [class*="h-[80vh]"] { height: auto !important; max-height: 88vh; }
@@ -109,10 +119,11 @@
       :style="'--cc-primary:' + (clubTheme.primary || '#059669') + '; --cc-accent:' + (clubTheme.accent || '#2563eb') + '; --cc-highlight:' + (clubTheme.highlight || '#f59e0b') + ';'">
 
   <!-- AUTH GATE (person-level account, no club tied to it) -->
-  <div x-show="!user" x-cloak class="flex-1 w-full flex items-center justify-center p-4">
-    <div class="w-full max-w-sm">
-      <div class="text-center mb-6">
-        <svg viewBox="0 0 100 100" class="w-14 h-14 mx-auto mb-3">
+  <div x-show="!user" x-cloak x-data="{ showPw: false }" class="rc-backdrop flex-1 w-full flex items-center justify-center p-4">
+    <div class="w-full max-w-sm lg:max-w-4xl lg:grid lg:grid-cols-2 lg:gap-6 lg:items-stretch">
+      <div class="rc-card rc-hero hidden lg:flex flex-col justify-between p-8">
+        <div class="flex items-center gap-3">
+          <svg viewBox="0 0 100 100" class="w-10 h-10 flex-none">
           <defs>
             <linearGradient id="ccLogoGradLg" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#34d399"/>
@@ -123,87 +134,132 @@
           <circle cx="50" cy="30" r="17" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-dasharray="80 26.8" transform="rotate(45 50 30)"/>
           <circle cx="50" cy="70" r="17" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-dasharray="80 26.8" transform="rotate(225 50 70)"/>
         </svg>
-        <h1 class="text-xl font-extrabold text-[var(--cc-text)]">ClubCash</h1>
-        <p class="text-xs text-[var(--cc-text-muted)] mt-1">Track dues, deposits, and withdrawals for your college club.</p>
+          <span class="rc-title">ClubCash</span>
+        </div>
+        <div>
+          <h2 class="text-3xl font-extrabold leading-tight tracking-tight">Your club's money,<br>in one clear place.</h2>
+          <div class="rc-acct mt-6 shadow-2xl" aria-hidden="true">
+            <div class="flex items-center justify-between"><span class="rc-label">Total balance</span><span class="rc-pill">Sample</span></div>
+            <p class="text-3xl font-extrabold tabular-nums mt-1">$4,280.00</p>
+            <svg viewBox="0 0 300 70" class="w-full mt-2" preserveAspectRatio="none">
+              <path d="M0 58 L40 52 L80 55 L120 38 L160 42 L200 24 L250 28 L300 10 L300 70 L0 70 Z" fill="rgba(16,185,129,.14)"/>
+              <path d="M0 58 L40 52 L80 55 L120 38 L160 42 L200 24 L250 28 L300 10" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round"/>
+            </svg>
+            <div class="rc-row !px-0"><span class="rc-ico in">↓</span><span class="flex-1 text-[13px] font-semibold">Membership dues</span><span class="text-[13px] font-bold rc-pos">+$100.00</span></div>
+            <div class="rc-row !px-0 !border-b-0 !pb-0"><span class="rc-ico out">↑</span><span class="flex-1 text-[13px] font-semibold">Pool rental</span><span class="text-[13px] font-bold">−$280.00</span></div>
+          </div>
+        </div>
+        <p class="rc-label mt-5">Dues, budgets, cash on hand and reports for your whole officer team.</p>
       </div>
 
-      <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-2xl p-5 shadow-2xl">
-        <div class="flex gap-1 bg-[var(--cc-bg)] border border-[var(--cc-border)] rounded-xl p-1 mb-4">
-          <button type="button" @click="authMode = 'login'; authError = ''" class="flex-1 text-xs font-bold py-1.5 rounded-lg transition" :class="authMode === 'login' ? 'bg-emerald-600 text-white' : 'text-[var(--cc-text-muted)] hover:text-[var(--cc-text-muted)]'">Log In</button>
-          <button type="button" @click="authMode = 'signup'; authError = ''" class="flex-1 text-xs font-bold py-1.5 rounded-lg transition" :class="authMode === 'signup' ? 'bg-emerald-600 text-white' : 'text-[var(--cc-text-muted)] hover:text-[var(--cc-text-muted)]'">Sign Up</button>
+      <div class="flex flex-col justify-center">
+      <div class="text-center mb-5 lg:hidden">
+        <svg viewBox="0 0 100 100" class="w-14 h-14 mx-auto mb-3">
+          <defs>
+            <linearGradient id="ccLogoGradM" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#059669"/>
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="50" r="47" fill="url(#ccLogoGradM)" stroke="#065f46" stroke-width="3"/>
+          <circle cx="50" cy="30" r="17" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-dasharray="80 26.8" transform="rotate(45 50 30)"/>
+          <circle cx="50" cy="70" r="17" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-dasharray="80 26.8" transform="rotate(225 50 70)"/>
+        </svg>
+        <p class="rc-title">ClubCash</p>
+        <p class="rc-label mt-1">Track dues, deposits, and withdrawals for your college club.</p>
+      </div>
+      <div class="rc-card p-6 lg:flex-1 lg:flex lg:flex-col lg:justify-center">
+        <h1 class="rc-title mb-4" x-text="authMode === 'login' ? 'Welcome back' : 'Create your account'"></h1>
+        <div class="rc-seg rc-seg-full mb-5">
+          <button type="button" @click="authMode = 'login'; authError = ''" :class="authMode === 'login' && 'on'">Log In</button>
+          <button type="button" @click="authMode = 'signup'; authError = ''" :class="authMode === 'signup' && 'on'">Sign Up</button>
         </div>
 
         <!-- LOGIN FORM -->
         <form x-show="authMode === 'login'" @submit.prevent="login()" class="space-y-2.5">
           <div>
-            <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Email</label>
-            <input type="email" x-model="authForm.email" required autocomplete="username" class="w-full bg-[var(--cc-bg)] border border-[var(--cc-border)] text-sm text-[var(--cc-text)] rounded-lg px-3 py-2 mt-1 focus:outline-none focus:border-emerald-500" placeholder="you@school.edu">
+            <label class="rc-label">Email</label>
+            <input type="email" x-model="authForm.email" required autocomplete="username" class="rc-field mt-1" placeholder="you@school.edu">
           </div>
           <div>
-            <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Password</label>
-            <input type="password" x-model="authForm.password" required autocomplete="current-password" class="w-full bg-[var(--cc-bg)] border border-[var(--cc-border)] text-sm text-[var(--cc-text)] rounded-lg px-3 py-2 mt-1 focus:outline-none focus:border-emerald-500" placeholder="••••••••">
+            <label class="rc-label">Password</label>
+            <div class="relative mt-1">
+              <input :type="showPw ? 'text' : 'password'" x-model="authForm.password" required autocomplete="current-password" class="rc-field !pr-16" placeholder="••••••••">
+              <button type="button" @click="showPw = !showPw" class="rc-link absolute right-3 top-1/2 -translate-y-1/2" :aria-label="showPw ? 'Hide password' : 'Show password'" x-text="showPw ? 'Hide' : 'Show'"></button>
+            </div>
           </div>
           <p x-show="authError" class="text-[11px] text-rose-400" x-text="authError"></p>
           <p x-show="authNotice" class="text-[11px] text-emerald-400" x-text="authNotice"></p>
-          <button type="submit" :disabled="authLoading" class="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-bold py-2 rounded-lg transition mt-1">
+          <button type="submit" :disabled="authLoading" class="rc-btn w-full disabled:opacity-50 !py-3 !mt-4">
             <span x-text="authLoading ? 'Signing in…' : 'Log In'"></span>
           </button>
-          <button type="button" @click="forgotPassword()" class="w-full text-[10px] text-[var(--cc-text-muted)] hover:text-[var(--cc-text-muted)] hover:underline text-center pt-1">Forgot password?</button>
+          <button type="button" @click="forgotPassword()" class="rc-link w-full text-center !pt-2">Forgot password?</button>
         </form>
 
         <!-- SIGN UP FORM -->
         <form x-show="authMode === 'signup'" @submit.prevent="signup()" class="space-y-2.5">
           <p class="text-[11px] text-[var(--cc-text-muted)] -mt-1 mb-1">Create your personal account. You'll create or join clubs after signing in — you can belong to more than one.</p>
           <div>
-            <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Full Name</label>
-            <input type="text" x-model="authForm.name" required autocomplete="name" class="w-full bg-[var(--cc-bg)] border border-[var(--cc-border)] text-sm text-[var(--cc-text)] rounded-lg px-3 py-2 mt-1 focus:outline-none focus:border-emerald-500" placeholder="Jordan Lee">
+            <label class="rc-label">Full Name</label>
+            <input type="text" x-model="authForm.name" required autocomplete="name" class="rc-field mt-1" placeholder="Jordan Lee">
           </div>
           <div>
-            <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Email</label>
-            <input type="email" x-model="authForm.email" required autocomplete="username" class="w-full bg-[var(--cc-bg)] border border-[var(--cc-border)] text-sm text-[var(--cc-text)] rounded-lg px-3 py-2 mt-1 focus:outline-none focus:border-emerald-500" placeholder="you@school.edu">
+            <label class="rc-label">Email</label>
+            <input type="email" x-model="authForm.email" required autocomplete="username" class="rc-field mt-1" placeholder="you@school.edu">
           </div>
           <div>
-            <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Password</label>
-            <input type="password" x-model="authForm.password" required minlength="6" autocomplete="new-password" class="w-full bg-[var(--cc-bg)] border border-[var(--cc-border)] text-sm text-[var(--cc-text)] rounded-lg px-3 py-2 mt-1 focus:outline-none focus:border-emerald-500" placeholder="At least 6 characters">
+            <label class="rc-label">Password</label>
+            <div class="relative mt-1">
+              <input :type="showPw ? 'text' : 'password'" x-model="authForm.password" required minlength="6" autocomplete="new-password" class="rc-field !pr-16" placeholder="At least 6 characters">
+              <button type="button" @click="showPw = !showPw" class="rc-link absolute right-3 top-1/2 -translate-y-1/2" :aria-label="showPw ? 'Hide password' : 'Show password'" x-text="showPw ? 'Hide' : 'Show'"></button>
+            </div>
           </div>
           <div>
-            <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Confirm Password</label>
-            <input type="password" x-model="authForm.confirmPassword" required autocomplete="new-password" class="w-full bg-[var(--cc-bg)] border border-[var(--cc-border)] text-sm text-[var(--cc-text)] rounded-lg px-3 py-2 mt-1 focus:outline-none focus:border-emerald-500" placeholder="••••••••">
+            <label class="rc-label">Confirm Password</label>
+            <div class="relative mt-1">
+              <input :type="showPw ? 'text' : 'password'" x-model="authForm.confirmPassword" required autocomplete="new-password" class="rc-field !pr-16" placeholder="••••••••">
+              <button type="button" @click="showPw = !showPw" class="rc-link absolute right-3 top-1/2 -translate-y-1/2" :aria-label="showPw ? 'Hide password' : 'Show password'" x-text="showPw ? 'Hide' : 'Show'"></button>
+            </div>
+            <p x-show="authForm.confirmPassword" class="text-[12px] font-semibold mt-1" :class="authForm.password === authForm.confirmPassword ? 'rc-pos' : 'text-rose-400'" x-text="authForm.password === authForm.confirmPassword ? '✓ Passwords match' : 'Passwords don\'t match yet'"></p>
           </div>
           <p x-show="authError" class="text-[11px] text-rose-400" x-text="authError"></p>
-          <button type="submit" :disabled="authLoading" class="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-bold py-2 rounded-lg transition mt-1">
+          <button type="submit" :disabled="authLoading" class="rc-btn w-full disabled:opacity-50 !py-3 !mt-4">
             <span x-text="authLoading ? 'Creating account…' : 'Sign Up'"></span>
           </button>
         </form>
+      </div>
       </div>
     </div>
   </div>
 
   <!-- CLUB SWITCHER (logged in, no club currently open) -->
-  <div x-show="user && !activeClubId" x-cloak class="flex-1 w-full flex items-start justify-center p-4 pt-10 sm:pt-16">
-    <div class="w-full max-w-lg space-y-4">
+  <div x-show="user && !activeClubId" x-cloak class="rc-backdrop flex-1 w-full flex items-start justify-center p-4 pt-10 sm:pt-16">
+    <div class="w-full max-w-xl space-y-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black text-white flex-none" :class="avatarColor(user?.name || user?.email)" x-text="initials(user?.name || user?.email)"></span>
+          <span class="w-11 h-11 rounded-full flex items-center justify-center text-sm font-black text-white flex-none" :class="avatarColor(user?.name || user?.email)" x-text="initials(user?.name || user?.email)"></span>
           <div>
-            <h1 class="text-lg font-extrabold text-[var(--cc-text)]">Your Clubs</h1>
+            <h1 class="rc-title" x-text="'Hi, ' + (user?.name || 'there').split(' ')[0]"></h1>
             <p class="text-xs text-[var(--cc-text-muted)]" x-text="user?.name ? user.name + ' · ' + user.email : user?.email"></p>
           </div>
         </div>
-        <button @click="logout()" class="text-[10px] font-bold text-[var(--cc-text-muted)] hover:text-rose-400 px-2.5 py-1.5 rounded-lg border border-[var(--cc-border)] hover:border-rose-500/30 transition">Sign Out</button>
+        <button @click="logout()" class="rc-btn rc-btn-quiet flex-none">Sign Out</button>
       </div>
 
       <!-- MEMBERSHIPS -->
-      <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-2xl p-4 space-y-2">
+      <div class="rc-card p-5 space-y-2">
+        <p class="rc-h">Your clubs</p>
         <template x-if="Object.keys(myClubs).length === 0">
-          <p class="text-center py-4 text-slate-600 text-xs italic">You're not in any clubs yet. Create one, or search below to request access.</p>
+          <p class="rc-empty">You're not in any clubs yet. Create one, or search below to request access.</p>
         </template>
         <template x-for="[clubId, role] in Object.entries(myClubs)" :key="clubId">
-          <button @click="enterClub(clubId)" class="w-full flex items-center justify-between bg-[color-mix(in_srgb,var(--cc-bg)_70%,transparent)] border border-[var(--cc-border)] hover:border-emerald-500/40 hover:bg-[var(--cc-surface)] hover:scale-[1.01] hover:shadow-lg p-3 rounded-xl transition text-left">
-            <span class="text-sm font-bold text-[var(--cc-text)]" x-text="clubDirectoryName(clubId)"></span>
-            <span class="text-[9px] font-bold px-2 py-0.5 rounded border"
-                  :class="role === 'admin' ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10' : (role === 'officer' ? 'text-blue-400 border-blue-500/30 bg-blue-500/10' : 'text-[var(--cc-text-muted)] border-[var(--cc-border)] bg-[var(--cc-chip)]/50')"
-                  x-text="role"></span>
+          <button @click="enterClub(clubId)" class="rc-club">
+            <span class="rc-tile" :class="avatarColor(clubDirectoryName(clubId))" x-text="initials(clubDirectoryName(clubId))"></span>
+            <span class="flex-1 min-w-0">
+              <span class="block truncate text-[15px] font-bold" x-text="clubDirectoryName(clubId)"></span>
+              <span class="rc-pill capitalize font-bold inline-block mt-1" :class="role === 'admin' ? 'rc-pos' : ''" x-text="role"></span>
+            </span>
+            <span class="text-[var(--cc-text-muted)]" aria-hidden="true">›</span>
           </button>
         </template>
 
@@ -224,57 +280,62 @@
       </div>
 
       <!-- CREATE A CLUB -->
-      <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-2xl p-4">
-        <button @click="showCreateClubForm = !showCreateClubForm" class="w-full flex items-center justify-between text-sm font-bold text-[var(--cc-text)]">
-          <span>+ Create a Club</span>
-          <span class="text-[var(--cc-text-muted)] text-xs" x-text="showCreateClubForm ? '−' : '+'"></span>
+      <div class="rc-card p-5">
+        <button @click="showCreateClubForm = !showCreateClubForm" class="w-full flex items-center justify-between rc-h">
+          <span>Create a Club</span>
+          <span class="rc-ico" x-text="showCreateClubForm ? '−' : '+'"></span>
         </button>
         <form x-show="showCreateClubForm" x-transition @submit.prevent="createClub()" class="mt-3 space-y-2.5">
           <div>
-            <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Club Name</label>
-            <input type="text" x-model="newClubForm.name" required class="w-full bg-[var(--cc-bg)] border border-[var(--cc-border)] text-sm text-[var(--cc-text)] rounded-lg px-3 py-2 mt-1 focus:outline-none focus:border-emerald-500" placeholder="My Club">
+            <label class="rc-label">Club Name</label>
+            <input type="text" x-model="newClubForm.name" required class="rc-field mt-1" placeholder="My Club">
           </div>
           <div>
-            <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Club Contact Email <span class="text-slate-600 normal-case font-normal">(optional, shown to members)</span></label>
-            <input type="email" x-model="newClubForm.contactEmail" class="w-full bg-[var(--cc-bg)] border border-[var(--cc-border)] text-sm text-[var(--cc-text)] rounded-lg px-3 py-2 mt-1 focus:outline-none focus:border-emerald-500" placeholder="myclub@school.edu">
+            <label class="rc-label">Club Contact Email <span class="normal-case font-normal">(optional, shown to members)</span></label>
+            <input type="email" x-model="newClubForm.contactEmail" class="rc-field mt-1" placeholder="myclub@school.edu">
           </div>
           <div>
-            <label class="text-[10px] text-[var(--cc-text-muted)] font-bold uppercase tracking-wider">Theme Colors <span class="text-slate-600 normal-case font-normal">(change anytime later in Club Settings)</span></label>
-            <div class="grid grid-cols-3 gap-2 mt-1">
+            <label class="rc-label">Theme Colors <span class="normal-case font-normal">(change anytime later in Club Settings)</span></label>
+            <div class="flex flex-wrap gap-2 mt-2 mb-3">
+              <template x-for="preset in [['Green','#059669','#2563eb','#f59e0b'],['Cardinal & Gold','#c8102e','#f1be48','#be531c'],['Blue','#2563eb','#0ea5e9','#f59e0b'],['Purple','#7c3aed','#db2777','#f59e0b'],['Orange','#ea580c','#0d9488','#eab308']]" :key="preset[0]">
+                <button type="button" @click="newClubForm.theme = { primary: preset[1], accent: preset[2], highlight: preset[3] }" class="rc-swatch" :class="newClubForm.theme.primary.toLowerCase() === preset[1] && 'on'" :style="'background: linear-gradient(135deg,' + preset[1] + ' 55%,' + preset[2] + ' 55%)'" :title="preset[0]" :aria-label="preset[0]"></button>
+              </template>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div>
                 <div class="flex items-center gap-1">
                   <input type="color" x-model="newClubForm.theme.primary" class="w-8 h-8 flex-none rounded-lg border border-[var(--cc-border)] bg-[var(--cc-bg)] cursor-pointer" title="Primary">
-                  <input type="text" x-model.lazy="newClubForm.theme.primary" @change="newClubForm.theme.primary = normalizeHex(newClubForm.theme.primary, '#059669')" placeholder="#C8102E" class="w-full min-w-0 bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[10px] font-mono text-[var(--cc-text)] rounded-lg px-1.5 py-1.5 focus:outline-none focus:border-emerald-500">
+                  <input type="text" x-model.lazy="newClubForm.theme.primary" @change="newClubForm.theme.primary = normalizeHex(newClubForm.theme.primary, '#059669')" placeholder="#C8102E" class="w-full min-w-0 bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[10px] font-mono text-[var(--cc-text)] rounded-lg px-1.5 py-1.5 focus:outline-none focus:border-[var(--cc-primary)]">
                 </div>
                 <p class="text-[9px] text-[var(--cc-text-muted)] text-center mt-0.5">Primary</p>
               </div>
               <div>
                 <div class="flex items-center gap-1">
                   <input type="color" x-model="newClubForm.theme.accent" class="w-8 h-8 flex-none rounded-lg border border-[var(--cc-border)] bg-[var(--cc-bg)] cursor-pointer" title="Accent">
-                  <input type="text" x-model.lazy="newClubForm.theme.accent" @change="newClubForm.theme.accent = normalizeHex(newClubForm.theme.accent, '#2563eb')" placeholder="#F1BE48" class="w-full min-w-0 bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[10px] font-mono text-[var(--cc-text)] rounded-lg px-1.5 py-1.5 focus:outline-none focus:border-emerald-500">
+                  <input type="text" x-model.lazy="newClubForm.theme.accent" @change="newClubForm.theme.accent = normalizeHex(newClubForm.theme.accent, '#2563eb')" placeholder="#F1BE48" class="w-full min-w-0 bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[10px] font-mono text-[var(--cc-text)] rounded-lg px-1.5 py-1.5 focus:outline-none focus:border-[var(--cc-primary)]">
                 </div>
                 <p class="text-[9px] text-[var(--cc-text-muted)] text-center mt-0.5">Accent</p>
               </div>
               <div>
                 <div class="flex items-center gap-1">
                   <input type="color" x-model="newClubForm.theme.highlight" class="w-8 h-8 flex-none rounded-lg border border-[var(--cc-border)] bg-[var(--cc-bg)] cursor-pointer" title="Highlight">
-                  <input type="text" x-model.lazy="newClubForm.theme.highlight" @change="newClubForm.theme.highlight = normalizeHex(newClubForm.theme.highlight, '#f59e0b')" placeholder="#BE531C" class="w-full min-w-0 bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[10px] font-mono text-[var(--cc-text)] rounded-lg px-1.5 py-1.5 focus:outline-none focus:border-emerald-500">
+                  <input type="text" x-model.lazy="newClubForm.theme.highlight" @change="newClubForm.theme.highlight = normalizeHex(newClubForm.theme.highlight, '#f59e0b')" placeholder="#BE531C" class="w-full min-w-0 bg-[var(--cc-bg)] border border-[var(--cc-border)] text-[10px] font-mono text-[var(--cc-text)] rounded-lg px-1.5 py-1.5 focus:outline-none focus:border-[var(--cc-primary)]">
                 </div>
                 <p class="text-[9px] text-[var(--cc-text-muted)] text-center mt-0.5">Highlight</p>
               </div>
             </div>
           </div>
           <p x-show="clubFormError" class="text-[11px] text-rose-400" x-text="clubFormError"></p>
-          <button type="submit" :disabled="creatingClub" class="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-bold py-2 rounded-lg transition">
+          <button type="submit" :disabled="creatingClub" class="rc-btn w-full disabled:opacity-50 !py-3 !mt-4">
             <span x-text="creatingClub ? 'Creating…' : 'Create Club'"></span>
           </button>
         </form>
       </div>
 
       <!-- JOIN A CLUB -->
-      <div class="bg-[color-mix(in_srgb,var(--cc-surface)_60%,transparent)] border border-[var(--cc-border)] rounded-2xl p-4">
-        <p class="text-sm font-bold text-[var(--cc-text)] mb-2">Join an Existing Club</p>
-        <input type="text" x-model="joinSearch" @input="loadClubDirectory()" @focus="loadClubDirectory()" placeholder="Search club name…" class="w-full bg-[var(--cc-bg)] border border-[var(--cc-border)] text-sm text-[var(--cc-text)] rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-500">
+      <div class="rc-card p-5">
+        <p class="rc-h mb-3">Join an Existing Club</p>
+        <input type="text" x-model="joinSearch" @input="loadClubDirectory()" @focus="loadClubDirectory()" placeholder="Search club name…" class="rc-field mt-1">
         <div class="mt-2 space-y-1.5">
           <template x-for="c in getJoinResults()" :key="c.id">
             <div class="flex items-center justify-between bg-[color-mix(in_srgb,var(--cc-bg)_70%,transparent)] border border-[var(--cc-border)] p-2.5 rounded-xl">
@@ -286,11 +347,11 @@
                 <span class="text-[9px] text-amber-400 font-bold">Requested</span>
               </template>
               <template x-if="!myClubs[c.id] && !pendingRequests[c.id]">
-                <button @click="requestToJoin(c.id, c.name)" class="text-[10px] font-bold bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded-lg">Request Access</button>
+                <button @click="requestToJoin(c.id, c.name)" class="rc-btn rc-btn-sm">Request Access</button>
               </template>
             </div>
           </template>
-          <p x-show="joinSearch.trim() && getJoinResults().length === 0" class="text-center py-3 text-slate-600 text-xs italic">No clubs match "<span x-text="joinSearch"></span>".</p>
+          <p x-show="joinSearch.trim() && getJoinResults().length === 0" class="rc-empty">No clubs match "<span x-text="joinSearch"></span>".</p>
         </div>
       </div>
     </div>
