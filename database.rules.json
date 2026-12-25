@@ -1,0 +1,105 @@
+{
+  "rules": {
+    "clubDirectory": {
+      ".read": "auth != null",
+      "$clubId": {
+        ".write": "auth != null && (!data.exists() || root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'admin')",
+        "logo": {
+          ".validate": "newData.isString() && newData.val().length <= 80000 && newData.val().beginsWith('data:image/')"
+        }
+      }
+    },
+    "clubs": {
+      "$clubId": {
+        ".read": "auth != null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').exists() && (root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() !== 'viewer' || root.child('clubs/' + $clubId + '/private').val() !== true)",
+        ".write": "auth != null && (root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'admin' || (!data.exists() && newData.child('members').child(auth.uid).child('role').val() === 'admin'))",
+        "members": {
+          ".read": "auth != null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').exists()",
+          "$uid": {
+            ".write": "auth != null && (root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'admin' || (auth.uid === $uid && !newData.exists()) || (root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'officer' && !data.exists() && newData.child('role').val() === 'viewer'))",
+            "name": {
+              ".write": "auth != null && root.child('clubs/' + $clubId + '/members/' + $uid + '/role').exists() && (auth.uid === $uid || root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'admin')"
+            },
+            "photo": {
+              ".write": "auth != null && root.child('clubs/' + $clubId + '/members/' + $uid + '/role').exists() && (auth.uid === $uid || root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'admin')",
+              ".validate": "newData.isString() && newData.val().length <= 80000 && newData.val().beginsWith('data:image/')"
+            }
+          }
+        },
+        "joinRequests": {
+          "$uid": {
+            ".write": "auth != null && (auth.uid === $uid || root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'admin' || root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'officer')"
+          }
+        },
+        "requests": {
+          ".read": "auth != null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').exists() && query.orderByChild === 'uid' && query.equalTo === auth.uid",
+          ".indexOn": [
+            "uid"
+          ],
+          "$rid": {
+            ".write": "auth != null && (root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'admin' || root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'officer' || (root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() !== null && !data.exists() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'pending') || (root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() !== null && data.child('uid').val() === auth.uid && data.child('status').val() === 'pending' && !newData.exists()))",
+            ".validate": "newData.hasChildren(['uid', 'name', 'label', 'amount', 'date', 'status']) && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('label').isString() && newData.child('label').val().length <= 120 && newData.child('status').val().matches(/^(pending|approved|declined)$/)"
+          }
+        },
+        "events": {
+          ".read": "auth != null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').exists()",
+          "$eventId": {
+            ".write": "auth != null && (root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'admin' || root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'officer')",
+            "signups": {
+              "$key": {
+                ".write": "auth != null && $key === auth.uid && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() !== null && data.parent().parent().child('charged').val() === false && (!newData.exists() || newData.child('uid').val() === auth.uid)",
+                ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 80"
+              }
+            }
+          }
+        },
+        "financeData": {
+          ".write": "auth != null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() !== null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() !== 'viewer'"
+        },
+        "name": {
+          ".read": "auth != null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').exists()",
+          ".write": "auth != null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'admin'"
+        },
+        "contactEmail": {
+          ".read": "auth != null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').exists()",
+          ".write": "auth != null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'admin'"
+        },
+        "activityLog": {
+          ".write": "auth != null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').exists()"
+        },
+        "theme": {
+          ".read": "auth != null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').exists()"
+        },
+        "private": {
+          ".read": "auth != null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').exists()"
+        },
+        "shared": {
+          ".read": "auth != null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').exists()",
+          ".write": "auth != null && (root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'admin' || root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'officer')"
+        },
+        "memberViews": {
+          ".write": "auth != null && (root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'admin' || root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'officer')",
+          "$uid": {
+            ".read": "auth != null && root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').exists() && $uid === auth.uid"
+          }
+        }
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "clubs": {
+          "$clubId": {
+            ".write": "auth != null && (auth.uid === $uid || root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'admin' || root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'officer')"
+          }
+        },
+        "pendingRequests": {
+          "$clubId": {
+            ".write": "auth != null && (auth.uid === $uid || root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'admin' || root.child('clubs/' + $clubId + '/members/' + auth.uid + '/role').val() === 'officer')"
+          }
+        }
+      }
+    }
+  }
+}
