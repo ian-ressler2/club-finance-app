@@ -259,7 +259,7 @@
             <p class="text-xs text-[var(--cc-text-muted)]" x-text="user?.name ? user.name + ' · ' + user.email : user?.email"></p>
           </div>
         </div>
-        <button @click="logout()" class="rc-btn rc-btn-quiet flex-none">Sign Out</button>
+        <div class="flex items-center gap-3 flex-none"><a href="guide.html" target="_blank" rel="noopener" class="rc-link">Help</a><button @click="logout()" class="rc-btn rc-btn-quiet flex-none">Sign Out</button></div>
       </div>
 
       <!-- MEMBERSHIPS -->
@@ -440,6 +440,7 @@
 
             <label class="block w-full text-left text-xs text-[var(--cc-text-muted)] hover:bg-[var(--cc-chip)] rounded-lg px-2.5 py-1.5 transition cursor-pointer">🖼 Profile picture<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" @change="setMyPhoto($event)"></label>
             <button x-show="myPhoto" @click="removeMyPhoto()" class="w-full text-left text-xs text-[var(--cc-text-muted)] hover:bg-[var(--cc-chip)] rounded-lg px-2.5 py-1.5 transition">✕ Remove picture</button>
+            <a href="guide.html" target="_blank" rel="noopener" class="block w-full text-left text-xs text-[var(--cc-text-muted)] hover:bg-[var(--cc-chip)] rounded-lg px-2.5 py-1.5 transition">❓ How to use ClubCash</a>
             <button @click="openChangeEmail()" class="w-full text-left text-xs text-[var(--cc-text-muted)] hover:bg-[var(--cc-chip)] rounded-lg px-2.5 py-1.5 transition">📧 Change Email</button>
             <button x-show="activeClubId && can('admin')" @click="openHandoff()" class="w-full text-left text-xs text-[var(--cc-text-muted)] hover:bg-[var(--cc-chip)] rounded-lg px-2.5 py-1.5 transition">🤝 Hand off the club</button>
             <button @click="openChangePassword()" class="w-full text-left text-xs text-[var(--cc-text-muted)] hover:bg-[var(--cc-chip)] rounded-lg px-2.5 py-1.5 transition">🔒 Change Password</button>
@@ -1891,6 +1892,7 @@
         </template>
       </div>
       <button type="submit" class="rc-btn w-full mt-3">Start semester</button>
+      <button type="button" x-show="semesterUndo" @click="undoSemester()" class="rc-btn rc-btn-quiet w-full mt-2" x-text="'Undo the start of ' + (semesterUndo?.label || '')"></button>
     </form>
   </div>
 
@@ -2148,6 +2150,7 @@
         payInfo: { link: fd.payInfo?.link || '', note: fd.payInfo?.note || '' },
         limits: fd.limits || {},
         semester: fd.semester || '',
+        semesterUndo: fd.semesterUndo || null,
         transactions: list(fd.transactions),
         roster: list(fd.roster).map(m => ({ ...m, charges: list(m.charges) })),
         budgets: list(fd.budgets).map(b => ({ ...b, mode: b.mode || null,
@@ -2469,6 +2472,7 @@
           this.requests = {};
           this.events = {};
           this.semester = '';
+          this.semesterUndo = null;
           this.showLinks = this.showSemester = false;
           this.orderPick = {};
           this.summary = this.myView = null;
@@ -2853,6 +2857,7 @@
 
         // ---------- NEW SEMESTER ----------
         semester: '',
+        semesterUndo: null,
         showSemester: false,
         newSemester: { label: '', amount: 0, carry: true, gone: {} },
         activeRoster() {
@@ -2873,26 +2878,65 @@
           const staying = this.roster.filter(m => !form.gone[m.id]).length;
           if (!confirm(`Start ${label}? ${staying} people will owe ${this.money(amount)} in dues.`)) return;
           const key = label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          const undo = { label, semester: this.semester, duesAmount: old, members: {}, charges: {}, payments: {} };
           this.roster.forEach(m => {
             m.charges = m.charges || [];
+            undo.members[m.id] = { duesPaid: !!m.duesPaid, duesPaidOn: m.duesPaidOn || '', inactive: !!m.inactive };
+            const had = m.charges.length;
             if (!m.inactive && old > 0) {
               const due = { amount: -old, category: 'Dues', notes: '', date: this.todayStr };
               if (!m.duesPaid && form.carry) m.charges.push({ ...due, id: `carry-${key}-${m.id}`, label: 'Unpaid dues from last semester', settled: false });
               else if (m.duesPaid && !this.transactions.some(t => t.duesFor === m.id))
                 m.charges.push({ ...due, id: `past-${key}-${m.id}`, label: 'Dues from last semester', settled: true, paidOn: m.duesPaidOn || this.todayStr });
             }
+            m.charges.slice(had).forEach(c => { undo.charges[c.id] = true; });
             m.duesPaid = false;
             delete m.duesPaidOn;
             if (form.gone[m.id]) m.inactive = true; else delete m.inactive;
           });
           // Last semester's payments stay in the books but no longer count as this semester's.
-          this.transactions.forEach(t => { if (t.duesFor) { t.pastDuesFor = t.duesFor; delete t.duesFor; } });
+          this.transactions.forEach(t => { if (t.duesFor) { undo.payments[t.id] = true; t.pastDuesFor = t.duesFor; delete t.duesFor; } });
+          this.semesterUndo = undo;
           this.duesAmount = amount;
           this.semester = label;
           this.showSemester = false;
           this.syncToFirebase();
           this.logActivity(`started ${label} with ${this.money(amount)} dues`);
           this.toast(`${label} started`);
+        },
+
+        // What has been paid since the semester started. Undoing over it would lose track of money.
+        paidSinceStart() {
+          const u = this.semesterUndo;
+          if (!u) return [];
+          const added = new Set(Object.keys(u.charges || {}));
+          return this.roster.filter(m => m.duesPaid
+            || (m.charges || []).some(c => added.has(c.id) && c.settled && !String(c.id).startsWith('past-')))
+            .map(m => m.name);
+        },
+        undoSemester() {
+          const u = this.semesterUndo;
+          if (!this.can('admin') || !u) return;
+          const paid = this.paidSinceStart();
+          if (paid.length) { this.toast(`Undo payments made since then first: ${paid.slice(0, 3).join(', ')}${paid.length > 3 ? ` and ${paid.length - 3} more` : ''}`, 'info'); return; }
+          if (!confirm(`Undo the start of ${u.label}? Dues go back to how they were before it.`)) return;
+          const added = new Set(Object.keys(u.charges || {})), payments = new Set(Object.keys(u.payments || {}));
+          this.roster.forEach(m => {
+            m.charges = (m.charges || []).filter(c => !added.has(c.id));
+            const was = u.members?.[m.id];
+            if (!was) return; // joined after the semester started
+            m.duesPaid = !!was.duesPaid;
+            if (was.duesPaidOn) m.duesPaidOn = was.duesPaidOn; else delete m.duesPaidOn;
+            if (was.inactive) m.inactive = true; else delete m.inactive;
+          });
+          this.transactions.forEach(t => { if (payments.has(t.id) && t.pastDuesFor) { t.duesFor = t.pastDuesFor; delete t.pastDuesFor; } });
+          this.duesAmount = Number(u.duesAmount) || 0;
+          this.semester = u.semester || '';
+          this.semesterUndo = null;
+          this.showSemester = false;
+          this.syncToFirebase();
+          this.logActivity(`undid the start of ${u.label}`);
+          this.toast(`${u.label} undone`);
         },
 
         // ---------- MERCH ORDERS ----------
@@ -3680,8 +3724,8 @@
         _base: null, // the stored data as last seen, as JSON
 
         localFinance() {
-          const { startingBalance, cashStartingBalance, duesAmount, workday, payInfo, limits, semester, transactions, roster, budgets } = this;
-          return normalizeFinance({ startingBalance, cashStartingBalance, duesAmount, workday, payInfo, limits, semester, transactions, roster, budgets });
+          const { startingBalance, cashStartingBalance, duesAmount, workday, payInfo, limits, semester, semesterUndo, transactions, roster, budgets } = this;
+          return normalizeFinance({ startingBalance, cashStartingBalance, duesAmount, workday, payInfo, limits, semester, semesterUndo, transactions, roster, budgets });
         },
 
         syncToFirebase() {
